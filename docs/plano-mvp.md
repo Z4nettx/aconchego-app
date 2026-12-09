@@ -1,7 +1,7 @@
 # Plano: MVP do Aconchego
 
 Data: 2026-12-09
-Estado: fase 1 em andamento (tasks 1.1.1 e 1.1.2 concluídas; spec e plano revistos em 2026-12-09)
+Estado: fase 1 em andamento (tasks 1.1.1, 1.1.2 e 1.2.1 concluídas; spec e plano revistos em 2026-12-09)
 
 As regras de negócio vivem em [spec.md](spec.md) e são citadas aqui pelo código
 (RN-xx, RNF-xx), sem repetir o texto.
@@ -254,28 +254,31 @@ na nuvem e não depende do computador de quem desenvolve.
 
 #### Épico 1.2: banco, perfis e vínculo com RLS
 
-##### Task 1.2.1: Supabase local e migration de perfis e vínculo
+##### Task 1.2.1: Supabase local e migration de perfis e vínculo (concluída)
 
 - **Contexto:** sem pasta `supabase/`.
-- **Visão de implementação:** `npx supabase init`, habilitar e-mail e senha
-  em `supabase/config.toml`, com confirmação de e-mail ligada e o modelo "Confirm sign up" trocado para mostrar o
-  código (conferir a chave do modelo no `config.toml`). Uma migration com o DDL da seção "Fase 1" deste
-  plano. RLS ligado nas cinco tabelas. Policies: `profiles` select para o próprio
-  usuário e para quem tem vínculo não encerrado com ele (o responsável precisa ler o
-  nome do idoso pendente, RN-38); sem insert, update nem delete direto, tudo por
-  função. `pins_vinculo` sem nenhuma policy (só funções `security definer` tocam).
-  `vinculos` select para `idoso_id = auth.uid()` ou `responsavel_id = auth.uid()`,
-  sem escrita direta. `tentativas_pin` sem policy. `consentimentos` com select só das linhas do próprio
-  usuário e sem escrita direta. Casos extremos: `auth.uid()`
-  envolvido em `(select auth.uid())` nas policies para o Postgres avaliar uma vez por
-  query; `on delete cascade` em tudo que aponta para `profiles`, para RN-39 funcionar.
+- **Visão de implementação:** `npx supabase init` (a CLI 3.5.0 gera `config.jsonc`, e
+  não `config.toml`), com e-mail e senha habilitados, senha mínima de 8 (RN-02),
+  confirmação de e-mail ligada e o modelo "confirmation" trocado por
+  `supabase/templates/confirmacao.html`, que mostra o código de 6 dígitos (`{{ .Token }}`,
+  RN-51). Uma migration com o DDL da seção "Fase 1" deste plano. RLS ligado nas cinco
+  tabelas, e `authenticated` recebe só `select` (nenhuma escrita direta, nem para
+  `anon`). `pins_vinculo` e `tentativas_pin` sem policy e sem permissão. `profiles`
+  select para o próprio usuário e para quem tem vínculo não encerrado com ele **em
+  qualquer sentido** (o responsável lê o nome do idoso pendente, RN-38, e o idoso lê o
+  nome de quem pediu o vínculo, para poder aceitar, RN-09). `vinculos` select para
+  `idoso_id = auth.uid()` ou `responsavel_id = auth.uid()`. `consentimentos` select só
+  das linhas do próprio usuário. Duas funções de apoio `security definer`:
+  `tem_vinculo_ativo(idoso)` e `vinculo_aberto_com(pessoa)`. `auth.uid()` vai dentro de
+  `(select auth.uid())` nas policies; `on delete cascade` em tudo que aponta para
+  `profiles`, para RN-39 funcionar.
 - **Arquivos:**
-  - criar: `supabase/config.toml`, `supabase/migrations/20261210000100_perfis_e_vinculos.sql`, `supabase/seed.sql` (um idoso, um responsável, um terceiro sem vínculo)
-  - testar: `supabase/tests/01_rls_vinculo.test.sql`
+  - criar: `supabase/config.jsonc`, `supabase/templates/confirmacao.html`, `supabase/migrations/20261210000100_perfis_e_vinculos.sql`, `supabase/seed.sql` (Maria idosa, Ana responsável com vínculo ativo, Carlos responsável sem vínculo; senha de teste `senha1234`)
+  - testar: `supabase/tests/01_rls_vinculo_test.sql`
 - **Verificação:** `npx supabase db reset` aplica sem erro; `npx supabase test db`
-  passa com: terceiro sem vínculo lê 0 linhas de `profiles` do idoso e de `vinculos`;
-  idoso lê o próprio perfil; insert direto em `vinculos` falha com 42501.
-- **Pronto quando:** reset e testes verdes localmente.
+  passa as 43 asserções; os três usuários do seed entram pela API local; a Ana lê a
+  Maria e a si mesma e não lê o Carlos; sem login a API devolve 401.
+- **Pronto quando:** reset e testes verdes localmente. **Feito em 2026-12-09.**
 
 ##### Task 1.2.2: funções de vínculo
 
@@ -301,7 +304,7 @@ na nuvem e não depende do computador de quem desenvolve.
   tentativa certa não conta para o limite.
 - **Arquivos:**
   - criar: `supabase/migrations/20261210000200_funcoes_vinculo.sql`
-  - testar: `supabase/tests/02_funcoes_vinculo.test.sql`
+  - testar: `supabase/tests/02_funcoes_vinculo_test.sql`
 - **Verificação:** `npx supabase test db` com um teste por erro do contrato, mais:
   PIN some após uso; sexta tentativa errada em 15 min falha mesmo com PIN certo;
   PIN expirado devolve `PIN_INVALIDO`; aceite torna `tem_vinculo_ativo` verdadeiro;
