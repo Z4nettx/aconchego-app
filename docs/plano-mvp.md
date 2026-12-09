@@ -324,9 +324,17 @@ na nuvem e não depende do computador de quem desenvolve.
 - **Verificado em 2026-12-09:** 97 asserções pgTAP verdes (43 + 54). Mutando o código (limite 5 para 50, limite 3 para 30, PIN não apagado) os testes falham, ou seja, cobrem essas regras.
 
 
+#### Pendência de segurança: tentativa de PIN com várias contas (antes de publicar)
+
+O limite do RN-10 é por conta de responsável. Quem criar muitas contas (cada uma precisa de
+um e-mail verificado) ganha 5 tentativas a cada 15 minutos em cada uma, contra 1 milhão de
+PINs. Um acerto só cria um pedido pendente: o idoso ainda precisa aceitar (RN-09), mas o
+nome dele aparece para quem pediu. Opções antes de publicar: contador global de erros com
+alerta, não devolver `idoso_nome` antes do aceite (muda o RN-38) ou CAPTCHA no cadastro.
+
 #### Épico 1.3: entrada no app
 
-##### Task 1.3.1: cliente Supabase e sessão
+##### Task 1.3.1: cliente Supabase e sessão (código pronto, falta conferir no aparelho)
 
 - **Contexto:** app da fase 1.1, banco da fase 1.2.
 - **Visão de implementação:** `src/lib/supabase.ts` cria o cliente com
@@ -347,6 +355,11 @@ na nuvem e não depende do computador de quem desenvolve.
   cliente mockado e a tradução de todos os códigos de erro do contrato.
 - **Pronto quando:** testes verdes e o app abre na tela de boas-vindas num aparelho
   limpo.
+- **Desvios (2026-12-09):**
+  - Sem TanStack Query por enquanto: o perfil fica em cópia no `AsyncStorage` (`perfilRemoto.ts`). A biblioteca entra quando houver fila de escrita offline.
+  - A área do responsável é `(responsavel)/idosos.tsx` e não `index.tsx`, porque `src/app/index.tsx` já é a rota "/" que redireciona.
+  - Proteção das rotas com `Stack.Protected` em `src/features/sessao/Navegacao.tsx`.
+  - Para o celular falar com o Supabase local: `adb reverse tcp:54321 tcp:54321`, com o `.env` apontando para `http://127.0.0.1:54321`.
 
 ##### Task 1.3.2: boas-vindas, cadastro verificado e entrada
 
@@ -425,7 +438,7 @@ na nuvem e não depende do computador de quem desenvolve.
   minutos na tela, mas a fonte da verdade continua sendo o banco; vínculo recusado
   some da lista do responsável com aviso "João não aceitou o acompanhamento".
 - **Arquivos:**
-  - criar: `src/app/(responsavel)/index.tsx`, `src/app/(responsavel)/vincular.tsx`, `src/app/(idoso)/configuracoes.tsx`, `src/app/(responsavel)/configuracoes.tsx`, `src/features/vinculo/useVinculos.ts`
+  - criar: `src/app/(responsavel)/idosos.tsx`, `src/app/(responsavel)/vincular.tsx`, `src/app/(idoso)/configuracoes.tsx`, `src/app/(responsavel)/configuracoes.tsx`, `src/features/vinculo/useVinculos.ts`
   - testar: `src/features/vinculo/__tests__/normalizarPin.test.ts`
 - **Verificação:** roteiro manual com dois aparelhos: vincular, recusar, vincular
   de novo com PIN novo, aceitar, encerrar pelo idoso, conferir que o responsável
