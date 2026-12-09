@@ -1,10 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { chaveDoUsuario } from '@/lib/persistencia';
 import { supabase } from '@/lib/supabase';
 
 import type { Perfil } from './destino';
 
-const chaveDoCache = (usuarioId: string) => `aconchego:perfil:${usuarioId}`;
+const chaveDoCache = (usuarioId: string) => chaveDoUsuario(usuarioId, 'perfil');
 
 export type ResultadoPerfil =
   /** `perfil: null` quando o servidor respondeu que a pessoa ainda não tem perfil. */

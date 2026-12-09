@@ -76,7 +76,7 @@ describe('redirecionamento', () => {
 
   it('sem internet usa o perfil salvo no aparelho', async () => {
     await AsyncStorage.setItem(
-      'aconchego:perfil:u1',
+      '@aconchego/u1/perfil',
       JSON.stringify({ id: 'u1', papel: 'idoso', nome: 'Teste' }),
     );
     mockPerfil.resposta = semRede;

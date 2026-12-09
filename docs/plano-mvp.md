@@ -1,7 +1,7 @@
 # Plano: MVP do Aconchego
 
 Data: 2026-12-09
-Estado: fase 1 em andamento (tasks 1.1.1, 1.1.2, 1.2.1 e 1.2.2 concluídas; spec e plano revistos em 2026-12-09)
+Estado: fase 1 em andamento (tasks 1.1.1, 1.1.2, 1.2.1, 1.2.2, 1.3.1 e 1.5.1 concluídas; spec e plano revistos em 2026-12-09)
 
 As regras de negócio vivem em [spec.md](spec.md) e são citadas aqui pelo código
 (RN-xx, RNF-xx), sem repetir o texto.
@@ -280,7 +280,7 @@ na nuvem e não depende do computador de quem desenvolve.
   Maria e a si mesma e não lê o Carlos; sem login a API devolve 401.
 - **Pronto quando:** reset e testes verdes localmente. **Feito em 2026-12-09.**
 
-##### Task 1.2.2: funções de vínculo (concluída, falta só o `db push`)
+##### Task 1.2.2: funções de vínculo (concluída; `db push` feito em 2026-12-09, projeto `aconchego` em sa-east-1)
 
 - **Contexto:** tabelas da task 1.2.1, sem funções.
 - **Visão de implementação:** as seis funções da tabela de contrato, todas
@@ -334,7 +334,7 @@ alerta, não devolver `idoso_nome` antes do aceite (muda o RN-38) ou CAPTCHA no 
 
 #### Épico 1.3: entrada no app
 
-##### Task 1.3.1: cliente Supabase e sessão (código pronto, falta conferir no aparelho)
+##### Task 1.3.1: cliente Supabase e sessão (concluída, conferida no aparelho em 2026-12-09)
 
 - **Contexto:** app da fase 1.1, banco da fase 1.2.
 - **Visão de implementação:** `src/lib/supabase.ts` cria o cliente com
@@ -451,7 +451,7 @@ alerta, não devolver `idoso_nome` antes do aceite (muda o RN-38) ou CAPTCHA no 
 Fundação das regras RN-41 a RN-46. Fica na fase 1 porque todo formulário das fases
 seguintes depende dela, e retrofitar rascunho em tela pronta custa mais que nascer com ele.
 
-##### Task 1.5.1: armazenamento local por usuário e hook de rascunho
+##### Task 1.5.1: armazenamento local por usuário e hook de rascunho (concluída, conferida no aparelho em 2026-12-09)
 
 - **Contexto:** `src/features/preferencias/TamanhoFonteContext.tsx` já grava o tamanho
   da letra em `AsyncStorage` e serve de modelo de leitura com fallback. O mock do
@@ -481,6 +481,9 @@ seguintes depende dela, e retrofitar rascunho em tela pronta custa mais que nasc
   daquele usuário; a gravação é forçada ao ir para segundo plano sem esperar os 300 ms.
 - **Pronto quando:** testes verdes e, na tela de amostra, um campo de texto digitado
   sobrevive a fechar o Expo Go à força e reabrir.
+- **Desvios (2026-12-09):**
+  - A cópia local do perfil passou a usar `@aconchego/<usuarioId>/perfil`, para o "Sair" apagá-la junto (RN-46).
+  - O campo de teste da tela de amostra se chama "Teste de rascunho" (abre por Boas-vindas > Ver componentes).
 
 ##### Task 1.5.2: retomar a última tela
 
