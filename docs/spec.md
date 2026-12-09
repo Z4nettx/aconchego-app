@@ -33,8 +33,8 @@ registra.
 ### 4.1 Contas e papéis
 
 - **RN-01** Toda conta tem exatamente um papel, `idoso` ou `responsavel`, escolhido no primeiro acesso e imutável no MVP.
-- **RN-02** O idoso entra sem e-mail nem senha: o app cria uma conta anônima no primeiro acesso e pede só o primeiro nome. Ele pode, depois, proteger a conta com e-mail (recomendado na tela de configurações).
-- **RN-03** O responsável entra com e-mail e senha (mínimo 8 caracteres).
+- **RN-02** O idoso se cadastra com nome, e-mail e senha (mínimo 8 caracteres). Um familiar pode ajudar no cadastro. Não há campo de "confirmar senha": o botão **Mostrar senha** substitui a digitação dupla, que é a etapa em que mais idosos desistem. O cadastro pede só o necessário (RN-40) e termina com a verificação do e-mail (RN-51).
+- **RN-03** O responsável se cadastra com os mesmos campos e as mesmas regras do idoso. Quem esqueceu a senha recupera a conta por e-mail, inclusive ao trocar de celular.
 - **RN-04** Um responsável pode acompanhar vários idosos. Um idoso pode ter até 3 responsáveis ativos.
 
 ### 4.2 Vínculo por PIN
@@ -91,6 +91,56 @@ registra.
 - **RN-39** O idoso pode excluir a própria conta. Isso encerra todos os vínculos e apaga remédios, faturas, mensagens e atividades.
 - **RN-40** O app coleta só o necessário: nome, papel, e-mail (quando informado) e os dados que o próprio usuário cadastra. Não coleta localização nem contatos.
 
+### 4.8 Persistência e retomada
+
+- **RN-41** A sessão fica salva no aparelho: quem entrou continua dentro até tocar em "Sair", mesmo depois de fechar o app ou reiniciar o celular.
+- **RN-42** Toda ação do idoso (marcar dose, cadastrar remédio, marcar conta paga, escolher tamanho da letra) é gravada no aparelho no mesmo instante, antes de ir ao servidor, e sincronizada quando houver internet. Fechar o app, ficar sem bateria ou perder a conexão nunca perde o que foi feito.
+- **RN-43** O que o idoso estava preenchendo fica salvo como rascunho a cada alteração. Ao reabrir o app, ele volta à mesma tela, no mesmo passo e com os mesmos campos preenchidos, como se nada tivesse acontecido. Vale para cadastro, remédio, conta e mensagem digitada.
+- **RN-44** O rascunho só some quando o idoso conclui a tarefa ou toca em "Descartar" (com confirmação). Não expira por tempo.
+- **RN-45** Exceções à retomada, por segurança e para não executar nada sem querer:
+  - a **senha nunca é gravada** em rascunho; o idoso digita de novo ao retomar o cadastro;
+  - diálogo de confirmação de ação destrutiva ("Sim, excluir") **não** é retomado: o app volta para a tela anterior, sem executar nada;
+  - PIN que expirou enquanto o app estava fechado é substituído por um novo;
+  - gravação de áudio em andamento é interrompida pelo sistema ao fechar o app e é descartada; o app avisa "Sua gravação foi interrompida. Grave de novo".
+- **RN-46** Rascunho e dados locais pertencem a uma conta. Dois usuários no mesmo celular não veem o rascunho um do outro, e "Sair" apaga os dados locais da conta.
+
+### 4.9 Entrega dos lembretes
+
+- **RN-47** Os lembretes de remédio e de fatura chegam com o app fechado, sem internet e depois de reiniciar o celular. O app agenda os lembretes no próprio aparelho, e o sistema os reagenda quando o celular liga.
+- **RN-48** No Android 12 ou superior, o horário exato do lembrete depende da permissão de **alarmes e lembretes**, que no Android 14 ou superior vem negada para apps novos. O cadastro do idoso explica e pede essa permissão numa tela própria. Sem ela, o lembrete pode atrasar vários minutos, e o app avisa isso na tela de configurações.
+- **RN-49** Como segunda via, o servidor envia uma notificação remota no mesmo horário de cada dose. Ela cobre o caso de o aparelho ter perdido os agendamentos locais (por exemplo, remédio cadastrado pelo responsável e o idoso ainda não ter aberto o app). Se as duas chegarem, o idoso vê uma só, porque ambas usam o mesmo identificador.
+- **RN-50** **Limite que nenhuma tecnologia remove:** o app precisa ter sido aberto e a conta criada ao menos uma vez no aparelho. É nesse momento que o celular recebe a permissão para notificar e registra o endereço que o servidor usa para enviar a notificação remota. Depois disso, nada exige abrir o app.
+
+### 4.10 Verificação de e-mail e proteção de dados (LGPD)
+
+> Esta seção define o **comportamento do app**. Os textos dos termos e da política de
+> privacidade, e a adequação ao que a lei exige de quem publica o app, precisam de
+> revisão de um advogado antes de qualquer publicação. O app de teste interno não
+> publica nada.
+
+**Verificação de e-mail**
+
+- **RN-51** Depois de preencher nome, e-mail e senha, o idoso recebe por e-mail um **código** e o digita no app. Não há link: ele não sai do app nem depende de abrir um navegador. A conta só fica utilizável (perfil criado, PIN exibido) depois do código correto.
+- **RN-52** Antes de enviar o código, o app mostra o e-mail digitado em fonte grande com "Este e-mail está certo?" e o botão "Corrigir". Na tela do código há "Reenviar código", com intervalo mínimo entre reenvios, e o campo aceita colar o código.
+- **RN-53** Quem tenta entrar com uma conta cujo e-mail ainda não foi verificado cai direto no passo do código. Fechar o app nesse passo e reabrir volta a ele, com o e-mail preenchido (RN-43).
+
+**Consentimento e transparência**
+
+- **RN-54** Os **Termos de Uso** e a **Política de Privacidade** são escritos em linguagem simples, abertos dentro do cadastro, e têm um número de versão. O aceite é uma caixa **que começa desmarcada**. Sem aceitar, o cadastro não conclui. O app registra o que foi aceito, a versão e a data e hora, e pede novo aceite quando a versão mudar.
+- **RN-55** Remédio, dosagem, instruções e adesão são **dado de saúde**, que a LGPD trata como sensível. Por isso há uma tela **separada** dos termos gerais, pedindo consentimento específico: diz quais dados, para quê, e que o responsável vinculado os verá. O idoso pode recusar. Sem esse consentimento, o módulo de remédios fica desativado e o resto do app funciona.
+- **RN-56** O aceite do vínculo (RN-09) é também o consentimento para o responsável ver os dados do idoso. Em "Quem acompanha você", o idoso vê quem tem acesso e a que dados, e retira o acesso encerrando o vínculo (RN-12).
+
+**Direitos do titular**
+
+- **RN-57** Em Configurações > **Meus dados**, a pessoa vê o que o app guarda sobre ela, corrige nome e e-mail, baixa uma cópia dos dados num arquivo, retira o consentimento de saúde (apaga remédios e doses, mantém a conta) e exclui a conta (RN-39).
+
+**Tratamento e guarda**
+
+- **RN-58** Os dados só servem às funções do app. Não são usados para publicidade nem vendidos. Os prestadores que os processam (hospedagem do banco e serviço de notificações) são listados na Política de Privacidade.
+- **RN-59** O banco fica numa região do Brasil (São Paulo). Qualquer envio ao exterior, como o serviço de notificações remotas, é descrito na Política de Privacidade.
+- **RN-60** Ao excluir a conta, os dados são apagados do banco na hora. Os backups do provedor expiram pelo prazo dele, que a Política informa.
+- **RN-61** A Política e os Termos identificam quem controla os dados e dão um e-mail de contato para dúvidas e pedidos, também visível em Configurações. Incidente de segurança tem procedimento próprio de comunicação aos afetados e à autoridade (processo da equipe, fora do app).
+
 ## 5. Requisitos funcionais por tela
 
 ### Idoso
@@ -98,14 +148,15 @@ registra.
 | Tela | Conteúdo |
 |---|---|
 | Boas-vindas | Escolha "Sou eu quem vai usar" (idoso) ou "Vou cuidar de alguém" (responsável). |
-| Primeiro acesso | Campo do primeiro nome, permissão de notificação explicada antes do pedido do sistema. |
+| Cadastro | Um campo por passo: nome, e-mail (com "Este e-mail está certo?"), senha (com **Mostrar senha**), código recebido por e-mail, Termos e Política, consentimento de dados de saúde. Depois, a permissão de notificação e a de alarmes explicadas antes do pedido do sistema. |
+| Entrar | E-mail e senha, link "Esqueci minha senha". Para quem já tem conta (celular novo, por exemplo). |
 | PIN | PIN grande, contagem até expirar, botão "Pular, faço depois". |
 | Início | Próxima dose em destaque, botões grandes: Remédios, Contas, Dúvidas, Conversar. |
 | Remédios | Doses de hoje em lista com estado; cadastrar remédio em formulário de um campo por passo. |
 | Contas | Vencidas, próximas, pagas; detalhe com "Como pagar" e "Copiar código". |
 | Dúvidas | Temas em cartões grandes, busca, leitura em voz alta. |
 | Conversa | Mensagens, botão de áudio segurar-para-gravar, campo de texto. |
-| Configurações | Responsáveis vinculados, adicionar responsável (PIN), tamanho da letra, proteger conta com e-mail, excluir conta. |
+| Configurações | Responsáveis vinculados, adicionar responsável (PIN), tamanho da letra, permissão de alarmes, Quem acompanha você, Meus dados, sair, excluir conta. |
 
 ### Responsável
 
@@ -132,7 +183,7 @@ registra.
 
 ### Confiabilidade
 
-- **RNF-09** Lembretes de remédio e fatura funcionam sem internet, porque são notificações locais agendadas no aparelho.
+- **RNF-09** Lembretes de remédio e fatura funcionam sem internet e com o app fechado, porque são notificações locais agendadas no aparelho (RN-47 a RN-50).
 - **RNF-10** Marcar dose sem internet funciona e sincroniza quando a conexão voltar.
 - **RNF-11** Alteração de remédio feita pelo responsável reagenda as notificações no aparelho do idoso na próxima abertura do app ou ao receber o evento em tempo real.
 
@@ -156,4 +207,6 @@ registra.
 - Chatbot de IA para dúvidas.
 - Versão web e versão para tablet otimizada.
 - Uma conta com os dois papéis ao mesmo tempo.
-- Recuperação da conta anônima do idoso que perdeu o celular sem ter protegido a conta com e-mail.
+- Entrar com Google ou telefone.
+- Parecer jurídico: o spec define o comportamento do app, e os textos legais são revisados por advogado antes de publicar.
+- Alarme que toca com o celular no silêncio ou no não perturbe (exige código nativo, fora do alcance do Expo).

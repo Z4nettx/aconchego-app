@@ -1,7 +1,7 @@
 # Plano: MVP do Aconchego
 
 Data: 2026-12-09
-Estado: fase 1 em andamento (tasks 1.1.1 e 1.1.2 concluídas)
+Estado: fase 1 em andamento (tasks 1.1.1 e 1.1.2 concluídas; spec e plano revistos em 2026-12-09)
 
 As regras de negócio vivem em [spec.md](spec.md) e são citadas aqui pelo código
 (RN-xx, RNF-xx), sem repetir o texto.
@@ -15,7 +15,10 @@ acompanha.
 
 ## Escopo de dentro
 
-- Conta de idoso sem senha e conta de responsável com e-mail.
+- Conta de idoso e de responsável com e-mail e senha, verificada por código (RN-51 a RN-53).
+- Termos, Política de Privacidade, consentimento de dados de saúde e direitos do titular (RN-54 a RN-61).
+- Persistência de tudo o que o idoso faz e retomada de onde parou (RN-41 a RN-46).
+- Lembretes confiáveis com app fechado, com segunda via por push (RN-47 a RN-50).
 - Vínculo por PIN com aceite do idoso.
 - Remédios com notificação local, alerta em tela cheia e registro de doses.
 - Faturas com lembrete, recorrência mensal e guias de "Como pagar".
@@ -30,7 +33,13 @@ carga.
 
 ## Critérios de aceite do MVP
 
-- [ ] Idoso instala, digita o nome e vê o PIN em menos de 1 minuto, sem e-mail nem senha.
+- [ ] Idoso instala, preenche nome, e-mail e senha, digita o código recebido por e-mail e vê o PIN em menos de 5 minutos.
+- [ ] Conta com e-mail não verificado não chega ao PIN nem a nenhuma tela do app, e fechar o app no passo do código reabre nele.
+- [ ] Cadastro sem aceitar os Termos não conclui, e o aceite fica registrado com versão e data.
+- [ ] Idoso que recusa o consentimento de saúde usa o app sem o módulo de remédios.
+- [ ] Idoso preenche metade de um formulário, fecha o app à força, reabre e está na mesma tela com os mesmos campos (menos a senha).
+- [ ] Idoso fecha o app à força depois de cadastrar um remédio e o lembrete toca no horário.
+- [ ] Lembrete toca no horário depois de reiniciar o celular, sem abrir o app.
 - [ ] Responsável digita o PIN, idoso aceita, e o painel do responsável mostra o idoso.
 - [ ] Golpista com o PIN não ganha acesso se o idoso tocar em Não.
 - [ ] Remédio cadastrado às 08:00 notifica às 08:00 com o app fechado e o celular em modo avião.
@@ -48,7 +57,15 @@ carga.
 |---|---|
 | Expo (managed) com TypeScript e Expo Router | Roteamento por arquivo, parecido com o que ele conhece de rotas do Laravel e do Vue Router; build sem Android Studio via EAS. TypeScript mantido (difere do ZanettiHub, que é `.js`) para ligar o app ao schema com `supabase gen types typescript` |
 | Supabase (Postgres, Auth, Realtime, Storage, Edge Functions) | SQL que ele domina, RLS resolve "responsável só vê idoso vinculado" no banco, Realtime cobre chat sem servidor próprio |
-| Idoso com `signInAnonymously`, responsável com e-mail e senha | Zero atrito para o idoso (RN-02); o id do usuário anônimo se mantém ao ligar um e-mail depois com `updateUser({ email })` |
+| Idoso e responsável com e-mail e senha no Supabase Auth | Decisão do Eduardo em 2026-12-09 (RN-02). Resolve de graça a perda de conta ao trocar de celular, porque a senha se recupera por e-mail |
+| Verificação de e-mail por código digitado no app | Decisão do Eduardo em 2026-12-09 (RN-51). Código no lugar de link: o idoso não sai do app. Exige trocar o modelo "Confirm sign up" para mostrar `{{ .Token }}` em vez do link. Conferir ao implementar o tamanho do código (a documentação local cita 8 dígitos) e o `type` do `verifyOtp` para cadastro |
+| Consentimento em tabela própria, só de inserção | RN-54 e RN-55. Cada aceite ou retirada vira uma linha com tipo, versão e data; o estado vigente é a linha mais recente. Serve de prova e permite retirar o consentimento sem perder o histórico |
+| Textos legais versionados no repositório (`src/content/legal/`) | O app compara a versão aceita com a atual e pede novo aceite quando muda. Os textos são rascunhos até um advogado revisar |
+| Banco na nuvem do Supabase, região São Paulo; Docker só no desenvolvimento | O app em produção fala com o projeto na nuvem e **não depende do computador do Eduardo**. O Docker serve só para rodar o banco local e os testes de RLS enquanto se desenvolve |
+| Rascunhos e última tela em `AsyncStorage` por usuário, sem senha | RN-43 a RN-46. É armazenamento sem criptografia, então nada sensível entra nele |
+| Gravar no aparelho antes do servidor (fila offline) | RN-42. O TanStack Query persiste o cache e as mutações pendentes |
+| Push remoto de segunda via para as doses, já na fase 2 | RN-49. Obriga a usar development build desde a fase 2, porque o push remoto não funciona no Expo Go para Android |
+| Permissão de alarme exato pedida no cadastro | RN-48. No Android 14 ou superior vem negada por padrão, e `USE_EXACT_ALARM` é restrita pelo Google Play a apps de despertador e agenda, então o caminho é `SCHEDULE_EXACT_ALARM` com pedido ao usuário |
 | Papel em `profiles.papel`, não no JWT | Evita depender de refresh de token e de custom claims; as policies consultam a tabela |
 | Regras de vínculo em funções `security definer` chamadas por RPC | RNF-13: PIN, limite de tentativas e aceite não podem ser burlados pelo cliente |
 | Aceite do idoso antes do vínculo ficar ativo | RN-09: proteção contra golpe por telefone, acréscimo ao fluxo pedido |
@@ -106,6 +123,20 @@ create table public.tentativas_pin (
 );
 create index tentativas_pin_resp_idx on public.tentativas_pin (responsavel_id, tentado_em);
 
+create type tipo_consentimento as enum ('termos_privacidade', 'dados_saude');
+
+-- Só inserção: o estado vigente de cada tipo é a linha mais recente (RN-54, RN-55)
+create table public.consentimentos (
+  id bigint generated always as identity primary key,
+  usuario_id uuid not null references public.profiles(id) on delete cascade,
+  tipo tipo_consentimento not null,
+  versao text not null check (char_length(versao) between 1 and 20),
+  aceito boolean not null,
+  registrado_em timestamptz not null default now()
+);
+create index consentimentos_usuario_idx
+  on public.consentimentos (usuario_id, tipo, registrado_em desc);
+
 -- Usada por todas as policies das fases seguintes
 create function public.tem_vinculo_ativo(p_idoso uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -139,7 +170,8 @@ usando o código abaixo na mensagem, e o app traduz o código para texto amigáv
 
 | Função | Quem chama | Parâmetros | Retorno | Erros |
 |---|---|---|---|---|
-| `criar_perfil` | qualquer usuário sem perfil | `p_papel`, `p_nome` | linha de `profiles` | `PERFIL_JA_EXISTE`, `PAPEL_INVALIDO_PARA_ANONIMO` (anônimo só pode ser idoso) |
+| `criar_perfil` | qualquer usuário sem perfil, com e-mail verificado | `p_papel`, `p_nome`, `p_versao_termos`, `p_aceita_saude` | linha de `profiles` | `PERFIL_JA_EXISTE`, `EMAIL_NAO_VERIFICADO`, `TERMOS_NAO_ACEITOS` |
+| `registrar_consentimento` | qualquer usuário com perfil | `p_tipo`, `p_versao`, `p_aceito` | linha de `consentimentos` | `TIPO_INVALIDO` |
 | `gerar_pin` | idoso | nenhum | `{ pin, expira_em }` | `SOMENTE_IDOSO` |
 | `solicitar_vinculo` | responsável | `p_pin` | `{ vinculo_id, idoso_nome }` | `SOMENTE_RESPONSAVEL`, `MUITAS_TENTATIVAS`, `PIN_INVALIDO` (inexistente ou expirado, sem distinguir), `JA_VINCULADO`, `LIMITE_RESPONSAVEIS` |
 | `responder_vinculo` | idoso dono do vínculo | `p_vinculo_id`, `p_aceitar` | `status_vinculo` | `VINCULO_NAO_ENCONTRADO`, `VINCULO_NAO_PENDENTE` |
@@ -172,8 +204,10 @@ aconchego-app/
 Termina com: idoso e responsável criam conta, o vínculo por PIN funciona de ponta a
 ponta com aceite, e o acesso está protegido por RLS testado.
 
-Pré-requisito de ambiente: Node LTS, Docker Desktop rodando (o Supabase local usa
-containers) e um projeto criado no painel do Supabase para o ambiente remoto.
+Pré-requisito de ambiente: Node LTS, um projeto no painel do Supabase (região São
+Paulo) para o ambiente remoto e, só para desenvolver e rodar os testes de RLS, Docker
+Desktop ligado (o Supabase local sobe em containers). Em produção o app usa o projeto
+na nuvem e não depende do computador de quem desenvolve.
 
 #### Épico 1.1: projeto Expo e base acessível
 
@@ -223,14 +257,16 @@ containers) e um projeto criado no painel do Supabase para o ambiente remoto.
 ##### Task 1.2.1: Supabase local e migration de perfis e vínculo
 
 - **Contexto:** sem pasta `supabase/`.
-- **Visão de implementação:** `npx supabase init`, habilitar login anônimo e
-  e-mail em `supabase/config.toml`. Uma migration com o DDL da seção "Fase 1" deste
-  plano. RLS ligado nas quatro tabelas. Policies: `profiles` select para o próprio
+- **Visão de implementação:** `npx supabase init`, habilitar e-mail e senha
+  em `supabase/config.toml`, com confirmação de e-mail ligada e o modelo "Confirm sign up" trocado para mostrar o
+  código (conferir a chave do modelo no `config.toml`). Uma migration com o DDL da seção "Fase 1" deste
+  plano. RLS ligado nas cinco tabelas. Policies: `profiles` select para o próprio
   usuário e para quem tem vínculo não encerrado com ele (o responsável precisa ler o
   nome do idoso pendente, RN-38); sem insert, update nem delete direto, tudo por
   função. `pins_vinculo` sem nenhuma policy (só funções `security definer` tocam).
   `vinculos` select para `idoso_id = auth.uid()` ou `responsavel_id = auth.uid()`,
-  sem escrita direta. `tentativas_pin` sem policy. Casos extremos: `auth.uid()`
+  sem escrita direta. `tentativas_pin` sem policy. `consentimentos` com select só das linhas do próprio
+  usuário e sem escrita direta. Casos extremos: `auth.uid()`
   envolvido em `(select auth.uid())` nas policies para o Postgres avaliar uma vez por
   query; `on delete cascade` em tudo que aponta para `profiles`, para RN-39 funcionar.
 - **Arquivos:**
@@ -244,10 +280,13 @@ containers) e um projeto criado no painel do Supabase para o ambiente remoto.
 ##### Task 1.2.2: funções de vínculo
 
 - **Contexto:** tabelas da task 1.2.1, sem funções.
-- **Visão de implementação:** as cinco funções da tabela de contrato, todas
+- **Visão de implementação:** as seis funções da tabela de contrato, todas
   `security definer set search_path = ''`, começando por conferir `auth.uid()` e o
-  papel em `profiles`. `criar_perfil` confere `is_anonymous` em `auth.users` (e não
-  no JWT) para impedir anônimo de virar responsável. `gerar_pin` apaga PINs expirados
+  papel em `profiles`. `criar_perfil` exige `email_confirmed_at` preenchido em
+  `auth.users` (`EMAIL_NAO_VERIFICADO`) e `p_versao_termos` não vazio
+  (`TERMOS_NAO_ACEITOS`), recusa um segundo perfil para o mesmo usuário
+  (`PERFIL_JA_EXISTE`) e grava os dois consentimentos na mesma transação, o de saúde
+  conforme `p_aceita_saude`. `registrar_consentimento` só insere. `gerar_pin` apaga PINs expirados
   de todos os idosos, apaga o PIN atual do chamador, sorteia 6 dígitos com
   `floor(random() * 1000000)` formatado com zeros à esquerda e repete em caso de
   violação de unicidade, no máximo 10 vezes. `solicitar_vinculo` conta tentativas
@@ -294,27 +333,47 @@ containers) e um projeto criado no painel do Supabase para o ambiente remoto.
 - **Pronto quando:** testes verdes e o app abre na tela de boas-vindas num aparelho
   limpo.
 
-##### Task 1.3.2: boas-vindas, primeiro acesso do idoso e conta do responsável
+##### Task 1.3.2: boas-vindas, cadastro verificado e entrada
 
-- **Contexto:** sessão da task 1.3.1.
-- **Visão de implementação:** boas-vindas com os dois botões do spec seção 5.
-  Idoso: `signInAnonymously`, depois uma tela só com "Como você gostaria de ser
-  chamado?" e `criar_perfil('idoso', nome)`, depois explicação da notificação e o
-  pedido de permissão do sistema, depois a tela de PIN. Responsável: cadastro e login
-  com e-mail e senha, depois nome e `criar_perfil('responsavel', nome)`. Casos
-  extremos: idoso que fecha o app entre o login anônimo e o nome volta direto para o
-  campo de nome (sessão existe, perfil não); permissão de notificação negada mostra
-  como ativar nas configurações do celular, sem bloquear o app; e-mail já cadastrado
-  mostra "Este e-mail já tem conta. Quer entrar?"; nome com só espaços é rejeitado
-  pelo `zod` com a mesma regra de 1 a 60 caracteres do banco.
+- **Contexto:** sessão da task 1.3.1 e rascunhos da task 1.5.1 (esta task roda depois
+  da 1.5.1, porque o cadastro é o primeiro formulário que precisa de retomada). As
+  funções `criar_perfil` e `registrar_consentimento` são da task 1.2.2.
+- **Visão de implementação:** boas-vindas com os dois botões do spec seção 5. O
+  cadastro é igual para os dois papéis, com um campo por tela, nesta ordem: nome;
+  e-mail, seguido de confirmação em fonte grande ("Este e-mail está certo?", RN-52);
+  senha com **Mostrar senha** e sem campo de confirmação (RN-02); então
+  `supabase.auth.signUp`; tela do código recebido por e-mail, com `verifyOtp`
+  (RN-51), "Reenviar código" por `supabase.auth.resend` com intervalo mínimo na tela;
+  Termos e Política abertos dentro do app e caixa de aceite desmarcada (RN-54); para o
+  idoso, tela separada do consentimento de saúde com "Aceito" e "Agora não" (RN-55);
+  `criar_perfil(papel, nome, versao_termos, aceita_saude)`. O idoso segue para a
+  explicação de notificação, o pedido de permissão do sistema, a explicação e o pedido
+  de alarme exato (RN-48) e a tela de PIN. A tela "Entrar" usa e-mail e senha: conta
+  sem e-mail verificado cai no passo do código (RN-53), conta sem perfil cai no passo
+  de nome. Textos legais em `src/content/legal/` com `VERSAO_TERMOS`, escritos como
+  rascunho para revisão jurídica. Campos com `keyboardType` e `autoComplete`
+  adequados; o do código é numérico e aceita colar. Casos extremos: app fechado em
+  qualquer passo volta nele com o que já foi preenchido, exceto a senha (RN-45), que o
+  idoso digita de novo; código errado mostra "Código incorreto. Confira o e-mail e
+  tente de novo."; código expirado oferece reenviar; e-mail já cadastrado mostra "Este
+  e-mail já tem conta. Quer entrar?"; erro de login é uma frase só ("E-mail ou senha
+  incorretos"), sem dizer qual errou; recusar o consentimento de saúde segue o cadastro
+  e deixa o módulo de remédios desativado; permissão de notificação ou de alarme
+  negada mostra como ativar nas configurações do celular, sem bloquear o app; nome com
+  só espaços é rejeitado pelo `zod` com a mesma regra de 1 a 60 caracteres do banco;
+  o limite de envio de e-mails do Supabase Auth devolve erro que o `erros.ts` traduz
+  para "Muitas tentativas. Tente de novo em alguns minutos."
 - **Arquivos:**
-  - criar: `src/app/(auth)/boas-vindas.tsx`, `src/app/(auth)/idoso-nome.tsx`, `src/app/(auth)/idoso-notificacoes.tsx`, `src/app/(auth)/responsavel-entrar.tsx`, `src/app/(auth)/responsavel-cadastro.tsx`, `src/features/sessao/schemas.ts`
+  - criar: `src/app/(auth)/boas-vindas.tsx`, `src/app/(auth)/cadastro.tsx`, `src/app/(auth)/verificar-email.tsx`, `src/app/(auth)/termos.tsx`, `src/app/(auth)/consentimento-saude.tsx`, `src/app/(auth)/entrar.tsx`, `src/app/(auth)/idoso-notificacoes.tsx`, `src/app/(auth)/idoso-alarmes.tsx`, `src/features/sessao/schemas.ts`, `src/content/legal/termos-de-uso.ts`, `src/content/legal/politica-de-privacidade.ts`, `src/content/legal/versao.ts`
   - testar: `src/features/sessao/__tests__/schemas.test.ts`
-- **Verificação:** `npm test` verde e, no emulador, um idoso chega à tela de PIN
-  com 3 toques e o nome digitado; um responsável cria conta e chega à lista vazia de
-  idosos.
-- **Pronto quando:** os dois caminhos funcionam contra o Supabase remoto e os
-  perfis aparecem na tabela `profiles` no painel.
+- **Verificação:** `npm test` verde e, no celular, contra o projeto na nuvem: o idoso
+  preenche os passos, recebe o código por e-mail, digita e chega à tela de PIN; fecha o
+  app à força no passo do código, reabre e está nele; tentar chegar ao PIN sem o
+  código não funciona (a função `criar_perfil` devolve `EMAIL_NAO_VERIFICADO`); o
+  responsável cria conta e chega à lista vazia de idosos; os registros de aceite
+  aparecem na tabela `consentimentos`.
+- **Pronto quando:** os dois caminhos funcionam contra o Supabase remoto, os perfis
+  aparecem em `profiles` e os aceites em `consentimentos`.
 
 #### Épico 1.4: telas de vínculo
 
@@ -359,26 +418,110 @@ containers) e um projeto criado no painel do Supabase para o ambiente remoto.
 - **Pronto quando:** o roteiro passa inteiro e os critérios de aceite 1, 2, 3 e o
   de RLS do MVP estão marcados.
 
+#### Épico 1.5: persistência e retomada (executa antes da task 1.3.2)
+
+Fundação das regras RN-41 a RN-46. Fica na fase 1 porque todo formulário das fases
+seguintes depende dela, e retrofitar rascunho em tela pronta custa mais que nascer com ele.
+
+##### Task 1.5.1: armazenamento local por usuário e hook de rascunho
+
+- **Contexto:** `src/features/preferencias/TamanhoFonteContext.tsx` já grava o tamanho
+  da letra em `AsyncStorage` e serve de modelo de leitura com fallback. O mock do
+  AsyncStorage está em `jest.setup.ts`. A sessão (`SessaoProvider`, task 1.3.1) expõe o
+  id do usuário.
+- **Visão de implementação:** `src/lib/persistencia.ts` com `lerRascunho`,
+  `salvarRascunho`, `limparRascunho` e `limparDadosDoUsuario`, todas com a chave
+  `@aconchego/<usuarioId>/rascunho/<nome>`. Antes do login o escopo é `sem-usuario`, e o
+  cadastro limpa o rascunho desse escopo ao concluir. Cada rascunho é gravado como
+  `{ versao, salvoEm, valor }`. Hook `useRascunho(nome, valorInicial, { excluir })`
+  devolve `[valor, definir, limpar, restaurado]`: lê uma vez ao montar, `restaurado`
+  indica que o valor veio do disco, e `excluir` lista campos que nunca vão para o
+  disco (a senha). A gravação acontece 300 ms depois da última alteração e é forçada
+  na hora quando o app vai para segundo plano (`AppState` mudando para `background`
+  ou `inactive`), porque é nesse instante que o sistema pode matar o processo.
+  Casos extremos: JSON corrompido ou `versao` diferente da atual descarta o rascunho
+  sem erro na tela; rascunho de outro usuário nunca é lido; "Sair" chama
+  `limparDadosDoUsuario`, que apaga todas as chaves do prefixo do usuário (RN-46);
+  falha de escrita (disco cheio) não derruba o app e é registrada no console de
+  desenvolvimento; o campo listado em `excluir` volta ao valor inicial ao restaurar.
+- **Arquivos:**
+  - criar: `src/lib/persistencia.ts`, `src/features/rascunho/useRascunho.ts`
+  - testar: `src/lib/__tests__/persistencia.test.ts`, `src/features/rascunho/__tests__/useRascunho.test.tsx`
+- **Verificação:** `npm test` com casos para: grava e lê; separa por usuário; `excluir`
+  não chega ao `AsyncStorage` (conferir o valor bruto gravado); `versao` antiga é
+  descartada; JSON inválido é descartado; `limparDadosDoUsuario` apaga só as chaves
+  daquele usuário; a gravação é forçada ao ir para segundo plano sem esperar os 300 ms.
+- **Pronto quando:** testes verdes e, na tela de amostra, um campo de texto digitado
+  sobrevive a fechar o Expo Go à força e reabrir.
+
+##### Task 1.5.2: retomar a última tela
+
+- **Contexto:** `src/app/_layout.tsx` já envolve o app no `TamanhoFonteProvider`. O
+  redirecionamento por sessão e papel é feito na task 1.3.1 no mesmo arquivo. No teste
+  de 2026-12-09 no celular, fechar o app voltou sempre para a tela inicial.
+- **Visão de implementação:** `RetomadaProvider` no layout raiz grava o caminho atual
+  (`usePathname` e os parâmetros da rota) em `ultimaRota` do usuário a cada mudança,
+  só quando o caminho não está na lista de exclusão. Na abertura a frio, depois que a
+  sessão carregou, uma função pura `decidirRotaInicial(rotaSalva, papel)` devolve a
+  rota a abrir ou `null`. Para manter a pilha de navegação, o app faz `router.replace`
+  para o início do grupo do papel e em seguida `router.push` para a rota salva, assim
+  o botão voltar leva ao Início e não fecha o app. Casos extremos: rota que não
+  pertence ao grupo do papel atual (usuário trocou de conta) é ignorada; rota de
+  diálogo de confirmação não é retomada (RN-45); a tela do PIN é retomada, e o PIN
+  expirado é trocado por um novo na própria tela; `/amostra` e rotas de
+  desenvolvimento nunca são retomadas; parâmetro que não seja texto simples é
+  descartado; a retomada roda uma vez por abertura, e não a cada volta do segundo
+  plano, porque aí o React já manteve a tela. Conferir no Context7 os nomes exatos da
+  API do Expo Router (`usePathname`, `useGlobalSearchParams`, `router`) antes de
+  codificar.
+- **Arquivos:**
+  - criar: `src/features/rascunho/RetomadaProvider.tsx`, `src/features/rascunho/decidirRotaInicial.ts`
+  - alterar: `src/app/_layout.tsx`
+  - testar: `src/features/rascunho/__tests__/decidirRotaInicial.test.ts`
+- **Verificação:** `npm test` com os casos de `decidirRotaInicial` (grupo errado,
+  exclusão, sem rota salva, rota válida) e, no celular, abrir a tela de amostra,
+  fechar o Expo Go à força, reabrir e cair na amostra com o botão voltar levando ao
+  Início.
+- **Pronto quando:** testes verdes e o roteiro no celular passa.
+
 ### Fase 2: remédios e lembretes (épico)
 
 **Épico 2.1: cadastro de remédios.** Migration de `medicamentos`, `doses` e
 `atividades` com RLS por `tem_vinculo_ativo`, formulário de um campo por passo
-(RN-13), edição pelo responsável gerando atividade (RN-14).
+(RN-13), edição pelo responsável gerando atividade (RN-14). O módulo só abre
+com consentimento de saúde vigente (RN-55): a tela confere, e uma policy no banco
+recusa inserir remédio ou dose sem ele.
 
 **Épico 2.2: agendamento local.** `src/lib/notificacoes.ts` traduz cada par
 (dia da semana, horário) em um trigger `WEEKLY` e cancela e reagenda tudo a cada
 mudança, usando o id do remédio no `identifier` da notificação. Categoria com as
 ações Tomei e Lembrar em 10 min (RN-15, RN-18). Reagendamento ao abrir o app e ao
-receber mudança via Realtime (RNF-11). Conferir antes o limite de notificações
-pendentes do iOS, que afeta quem tem muitos remédios.
+receber mudança via Realtime (RNF-11). A documentação do `expo-notifications` diz que
+ele reagenda as notificações quando o aparelho reinicia (permissão
+`RECEIVE_BOOT_COMPLETED`); isso precisa ser provado no celular, reiniciando-o com
+um remédio agendado. Declarar `SCHEDULE_EXACT_ALARM` no `app.json`, checar com
+`getExactAlarmPermissionsAsync` a cada abertura e pedir com
+`requestExactAlarmPermissionsAsync` (RN-48); se o usuário revogar a permissão, o
+Android reinicia o app e a promessa nunca resolve, então a checagem na abertura é
+obrigatória. Conferir antes o limite de notificações pendentes do iOS, que afeta quem
+tem muitos remédios.
 
 **Épico 2.3: registro de doses.** Resposta pela notificação ou pelo alerta em tela
 cheia (RN-16) grava a dose; fila de mutações offline do TanStack Query (RNF-10);
 janela de 12 h para marcar depois (RN-20).
 
 **Épico 2.4: dose não confirmada.** `pg_cron` a cada 5 minutos marca
-`nao_confirmada` o que passou de 60 min (RN-17). O push ao responsável (RN-19) entra
-na fase 5, junto com a infraestrutura de push.
+`nao_confirmada` o que passou de 60 min (RN-17). O push ao responsável (RN-19) usa a
+infraestrutura do épico 2.5.
+
+**Épico 2.5: segunda via por push (RN-49).** Passa a usar development build (EAS
+`development`), porque push remoto não funciona no Expo Go para Android. Tabela
+`push_tokens` (idoso e responsável), registro do token ao entrar e ao abrir o app,
+Edge Function chamada pelo `pg_cron` que envia o push das doses do minuto pelo serviço
+de push do Expo, com o mesmo `identifier` da notificação local para o sistema exibir
+uma só. A mesma função serve ao aviso de dose não confirmada (RN-19). Conferir na
+hora de detalhar: credenciais FCM no EAS, o comportamento de dois avisos com o mesmo
+identificador no Android, e o custo de um `pg_cron` a cada minuto no plano gratuito.
 
 ### Fase 3: contas a pagar (épico)
 
@@ -412,9 +555,8 @@ hoje, faturas, dúvidas mais abertas e histórico filtrável (RN-33, RN-34).
 `expo-audio` segurando o botão (RN-36), upload em bucket privado com policy por
 vínculo (RNF-14), limite de 2 minutos (RN-35).
 
-**Épico 5.3: push remoto.** Tabela `push_tokens`, development build (push remoto não
-funciona no Expo Go para Android), Edge Function que envia pelo serviço de push do
-Expo, disparada por mensagem nova (RN-37) e por dose não confirmada (RN-19).
+**Épico 5.3: push de mensagem nova.** Reaproveita `push_tokens` e a Edge Function do
+épico 2.5 para avisar o destinatário de mensagem nova (RN-37).
 
 ### Fase 6: acabamento e build (épico)
 
@@ -424,11 +566,18 @@ TalkBack e pela checagem de RNF-01 a RNF-08, com fonte do sistema no máximo.
 **Épico 6.2: teste com usuários reais.** Três idosos usando o app por uma semana com
 roteiro de tarefas; corrigir o que travar.
 
-**Épico 6.3: proteger conta e excluir conta.** Ligar e-mail à conta anônima com
-`updateUser` seguido de `refreshSession`, e exclusão de conta via Edge Function
-(RN-39).
+**Épico 6.3: recuperar senha e excluir conta.** Fluxo de recuperação de senha por
+e-mail do Supabase Auth (conferir a API no Context7) e exclusão de conta via Edge
+Function (RN-39).
 
-**Épico 6.4: build interno.** Perfil EAS de preview gerando APK instalável.
+**Épico 6.4: LGPD completa e revisão jurídica.** Tela "Meus dados" com ver, corrigir,
+baixar cópia (arquivo gerado por Edge Function), retirar consentimento de saúde e
+excluir conta (RN-57), tela "Quem acompanha você" (RN-56), versão final dos Termos e da
+Política revisada por advogado, definição de quem é o controlador e do e-mail de
+contato (RN-61), procedimento de incidente de segurança e confirmação da região do
+projeto Supabase e da lista de prestadores (RN-58, RN-59).
+
+**Épico 6.5: build interno.** Perfil EAS de preview gerando APK instalável.
 
 ## Desvios
 
@@ -441,7 +590,13 @@ Vazio até a fase 1 fechar.
 | Fabricante Android mata o app e atrasa ou some com notificação local (economia de bateria agressiva) | Idoso relata lembrete que não tocou, dose aparece `nao_confirmada` sem notificação recebida | Tela de ajuda pedindo para tirar o app da otimização de bateria, com passos por fabricante; testar em Xiaomi e Samsung na fase 2 |
 | Notificação local não toca como alarme com o celular no silencioso | Teste no aparelho em modo silencioso | Canal Android de prioridade máxima com som próprio; alarme de verdade exige código nativo e fica fora do MVP |
 | Limite de notificações agendadas por app no iOS | Remédios novos param de notificar em quem tem muitos horários | Agendar só a próxima semana e reagendar ao abrir o app |
-| Idoso perde o celular com conta anônima | Pedido de suporte "troquei de celular e perdi tudo" | Incentivar proteger com e-mail (épico 6.3) e permitir que o responsável recadastre remédios e faturas |
+| Idoso esquece a senha | Pedido de ajuda de familiar | Recuperação por e-mail (épico 6.3); o responsável vinculado ajuda a recuperar, sem redefinir a senha por ele no MVP |
+| Idoso não consegue achar ou digitar o código do e-mail | Abandono no passo do código, medido no teste com usuários | Campo numérico grande que aceita colar, "Reenviar código", familiar pode ajudar; se persistir, avaliar link como alternativa |
+| E-mail padrão do Supabase com limite baixo de envios, pensado para teste | Erro de limite ao cadastrar vários usuários no mesmo dia | Configurar um provedor de SMTP próprio antes do teste com usuários reais (conferir os limites atuais na documentação) |
+| Texto legal incompleto ou errado | Revisão jurídica aponta lacuna | Os textos são rascunho até a revisão; não publicar antes dela (épico 6.4) |
+| Permissão de alarme exato negada no Android 14 ou superior | Lembrete atrasa minutos em relação ao horário | Tela guiada no cadastro (RN-48); o push de segunda via cobre o atraso |
+| Rascunho no `AsyncStorage` sem criptografia | Dado sensível aparece num backup ou num celular com root | Nada sensível entra: senha excluída por regra e testada; revisar a cada novo formulário |
+| Retomada abre uma tela que já não faz sentido (conta trocada, vínculo encerrado) | Tela vazia ou erro ao reabrir | `decidirRotaInicial` descarta rota do grupo errado; telas tratam recurso inexistente com volta ao Início |
 | Força bruta de PIN com várias contas de responsável | Muitas linhas em `tentativas_pin` de contas novas | Limite global por IP numa Edge Function antes do RPC, se aparecer |
 | Conteúdo de dúvidas e guias de pagamento desatualizar | Usuário relata passo que não existe mais | Data de revisão em cada artigo e revisão semestral |
 | Realtime do plano gratuito do Supabase não aguentar | Erros de conexão no chat | Medir antes; o MVP tem volume baixo |
