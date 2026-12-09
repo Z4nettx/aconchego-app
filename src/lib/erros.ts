@@ -28,6 +28,10 @@ const MENSAGENS: Record<string, string> = {
   VERSAO_INVALIDA: MENSAGEM_GENERICA,
   PARAMETRO_INVALIDO: MENSAGEM_GENERICA,
   PERFIL_NAO_ENCONTRADO: 'Falta terminar o seu cadastro.',
+  FATURA_JA_PAGA: 'Esta conta já está marcada como paga.',
+  FATURA_NAO_ENCONTRADA: 'Não encontramos esta conta. Ela pode ter sido excluída.',
+  // Postgres: a regra de acesso recusou (sem consentimento de saúde, ou sem vínculo ativo).
+  '42501': 'Você não tem permissão para fazer isso. Se for remédio ou consulta, confira se eles estão ligados.',
   PIN_INDISPONIVEL: 'Não foi possível gerar o número agora. Tente de novo.',
   // Supabase Auth (campo `code` do erro)
   invalid_credentials: 'E-mail ou senha incorretos.',

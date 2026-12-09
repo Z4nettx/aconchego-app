@@ -1,32 +1,31 @@
 import { router } from 'expo-router';
 
 import { BotaoGrande } from '@/components/BotaoGrande';
+import { Cartao } from '@/components/Cartao';
+import { Opcoes } from '@/components/Opcoes';
 import { Tela } from '@/components/Tela';
 import { Texto } from '@/components/Texto';
+import { NIVEIS_FONTE, ROTULO_POR_NIVEL } from '@/features/preferencias/tamanhoFonte';
+import { useTamanhoFonte } from '@/features/preferencias/TamanhoFonteContext';
 import { BotaoSair } from '@/features/sessao/BotaoSair';
-import { useSessao } from '@/features/sessao/SessaoProvider';
 import { OpcaoDigital } from '@/features/trava/OpcaoDigital';
-import { ListaParaEncerrar } from '@/features/vinculo/ListaParaEncerrar';
-import { useVinculos } from '@/features/vinculo/useVinculos';
 
-// RN-56: o idoso vê quem tem acesso e a que dados, e retira o acesso quando quiser.
+// Quem acompanha o idoso mudou para o cartão Responsável (RN-75).
 export default function Configuracoes() {
-  const usuarioId = useSessao().sessao?.user.id ?? null;
-  const { vinculos, erro, encerrar } = useVinculos(usuarioId, 'idoso');
+  const { nivel, definirNivel } = useTamanhoFonte();
 
   return (
     <Tela titulo="Configurações">
-      <Texto variante="destaque" accessibilityRole="header">
-        Quem acompanha você
-      </Texto>
-      <Texto>Os seus cuidadores veem só os seus remédios. As suas contas ficam só com você.</Texto>
-      <ListaParaEncerrar
-        // Pedido ainda sem resposta é respondido na pergunta que aparece na tela.
-        vinculos={vinculos?.filter((v) => v.status === 'ativo') ?? null}
-        erro={erro}
-        vazio="Ninguém acompanha você ainda."
-        aoEncerrar={encerrar}
-      />
+      <Cartao>
+        <Texto variante="destaque" accessibilityRole="header">
+          Tamanho da letra
+        </Texto>
+        <Opcoes
+          opcoes={NIVEIS_FONTE.map((n) => ({ valor: n, rotulo: ROTULO_POR_NIVEL[n] }))}
+          marcadas={[nivel]}
+          aoTocar={definirNivel}
+        />
+      </Cartao>
       <OpcaoDigital />
       <BotaoGrande label="Voltar" onPress={() => router.back()} />
       <BotaoSair />

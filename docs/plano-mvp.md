@@ -1,7 +1,7 @@
 # Plano: MVP do Aconchego
 
 Data: 2026-12-09
-Estado: fase 1 concluída em 2026-12-09 (commit `10c8659`); fase 2 detalhada, nenhuma task dela iniciada
+Estado: fase 1 concluída em 2026-12-09; fase 2A (módulos do idoso) em execução; fase 2B (lembretes) detalhada
 
 As regras de negócio vivem em [spec.md](spec.md) e são citadas aqui pelo código
 (RN-xx, RNF-xx), sem repetir o texto.
@@ -558,7 +558,64 @@ APK de release pelo Gradle e `adb install`, sem Expo Go (comandos no README). Id
 `com.zanetti.aconchego`. A saída web `server` do template saiu do `app.json`, porque quebrava o
 empacotamento do release. Isso antecipa o identificador que a fase 2 pedia.
 
-### Fase 2: remédios e lembretes (detalhada em 2026-12-09)
+### Fase 2A: módulos do idoso, sem lembretes (em execução desde 2026-12-09)
+
+Pedida pelo Eduardo em 2026-12-09, antes dos lembretes: o Início vira quatro cartões
+(RN-67), e Remédios e Contas e Faturas ganham abas arrastáveis (RN-68 a RN-74).
+Termina com: o idoso cadastra remédios, consultas e contas, vê o dia de hoje, os dois
+calendários e o guia "Como pagar", tudo gravado no Supabase, no APK instalado.
+
+**Escopo de fora da 2A:** lembretes e notificações (fase 2B), marcar dose, telas do
+cuidador para remédios e consultas (a RLS já deixa, a tela vem na 2B), lembrete de
+conta (RN-23), dúvidas (fase 4).
+
+**Decisões da 2A** (respostas do Eduardo em 2026-12-09: telas e banco sem lembretes;
+número e quem acompanha dentro do cartão Responsável; consulta com data, hora, com
+quem e local, cadastrada pelo idoso e pelo cuidador; migrations podem ir à nuvem
+depois dos testes locais):
+
+| Decisão | Porquê |
+|---|---|
+| Abas com `ScrollView` horizontal paginado, sem biblioteca de pager | Nenhuma está instalada, e o `ScrollView` com `pagingEnabled` do React Native resolve duas ou três páginas. As abas visíveis cumprem a RNF-04 |
+| Calendário de mês próprio (`src/components/Calendario.tsx`), reaproveitado como seletor de data nos formulários | Não há seletor de data instalado; um componente só serve aos dois calendários e aos campos de data |
+| Nome do dia e do mês por tabela própria em português, sem `Intl` | Evita depender do suporte de `Intl` do Hermes no Android |
+| Formulários de um campo por passo, com o componente `Passos` | RN-13; o mesmo componente serve a remédio, consulta e conta |
+| Legenda do calendário de pagamentos por situação (Vencida, A pagar, Paga), não por categoria | Oito cores de categoria com contraste 7:1 sobre o fundo não existem; situação é o que o idoso precisa ver no mês |
+| Conta recorrente: ao marcar como paga, a função `marcar_fatura_paga` cria a do mês seguinte | RN-22 numa transação só, com o ajuste de dia 31 feito no banco |
+| `expo-clipboard` para "Copiar código" (RN-27) | Módulo do Expo; exige prebuild e compilação, que já acontecem nesta build |
+| Forma de pagamento sai da fatura | O guia "Como pagar" ficou único (RN-25, RN-74); o campo não serviria a nada |
+
+**Schema da 2A:** `medicamentos` como no contrato da 2B abaixo, sem `doses`,
+`atividades` e `profiles.fuso`, que chegam com os lembretes. Novas:
+`consultas (id, idoso_id, data date, hora time, com_quem text, local text,
+atualizado_por, criado_em)` e `faturas (id, idoso_id, descricao, categoria
+categoria_fatura, valor numeric(10,2) > 0, vencimento date, recorrente boolean,
+codigo_pagamento text, pago_em timestamptz, criado_em)`. RLS: `medicamentos` e
+`consultas` para o idoso e cuidadores ativos, escrita só com consentimento de saúde;
+`faturas` só para o idoso dono, sem nenhuma policy para o cuidador (RN-24).
+
+**Tasks da 2A**
+
+- **2A.1 Banco.** Migration `20261211000100_modulos_idoso.sql` e teste
+  `supabase/tests/04_modulos_idoso_test.sql`. Pronto quando: todos os testes passam
+  localmente e o `db push` foi conferido na nuvem.
+- **2A.2 Base de telas.** `Abas`, `Calendario`, `Passos`, `datas.ts` (nomes em
+  português, mês da grade, ajuste do dia 31) com testes. Pronto quando: `npx jest`
+  cobre a grade de fevereiro de ano bissexto e o vencimento do dia 31.
+- **2A.3 Início, Responsável e Configurações.** Pronto quando: o Início mostra os
+  quatro cartões e o conteúdo antigo está no cartão Responsável.
+- **2A.4 Remédios e consultas.** Rotas `(idoso)/remedios/`. Pronto quando: cadastrar
+  remédio e consulta no celular aparece na lista de hoje e no calendário.
+- **2A.5 Contas e Faturas.** Rotas `(idoso)/contas/`. Pronto quando: conta vencida
+  aparece em Urgentes, a ordenação por categoria agrupa, o botão rola até o
+  calendário e marcar como paga uma recorrente cria a do mês seguinte.
+- **2A.6 Build.** `npx expo install expo-clipboard`, prebuild, APK, instalar e
+  percorrer as telas no celular.
+
+### Fase 2B: lembretes e doses (detalhada em 2026-12-09; começa depois da 2A)
+
+A 2A já cria `medicamentos` e as telas do idoso: a task 2.1.1 passa a só acrescentar
+`doses`, `atividades` e `profiles.fuso`, e a 2.1.2 vira o ajuste do formulário pronto.
 
 Termina com: o idoso (ou o cuidador) cadastra um remédio, o lembrete toca no horário
 exato com o app fechado, sem internet e depois de reiniciar o celular, "Tomei" na

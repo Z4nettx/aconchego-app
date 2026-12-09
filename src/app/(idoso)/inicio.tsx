@@ -1,60 +1,63 @@
-import { router } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { router, type Href } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
-import { Aviso } from '@/components/Aviso';
 import { BotaoGrande } from '@/components/BotaoGrande';
-import { Cartao } from '@/components/Cartao';
+import { CartaoToque } from '@/components/CartaoToque';
 import { Selo } from '@/components/Selo';
 import { Tela } from '@/components/Tela';
 import { Texto } from '@/components/Texto';
 import { useSessao } from '@/features/sessao/SessaoProvider';
-import { formatarPin } from '@/features/vinculo/formatarPin';
-import { useNumeroVinculo } from '@/features/vinculo/useNumeroVinculo';
-import { useVinculos } from '@/features/vinculo/useVinculos';
-import { cores } from '@/theme/tokens';
+import { hojeIso, porExtenso } from '@/lib/datas';
+import { cores, espaco } from '@/theme/tokens';
+
+type Modulo = { titulo: string; descricao: string; rota?: Href };
+
+// RN-67: quatro cartões, nesta ordem. Sem rota, o cartão está "Em breve".
+const MODULOS: Modulo[] = [
+  { titulo: 'Remédios', descricao: 'Os remédios de hoje e o calendário de consultas.', rota: '/remedios' },
+  {
+    titulo: 'Contas e Faturas',
+    descricao: 'O que vence logo, o calendário de pagamentos e como pagar.',
+    rota: '/contas',
+  },
+  { titulo: 'Responsável', descricao: 'Seu número e quem acompanha você.', rota: '/responsavel' },
+  { titulo: 'Dúvidas sobre tecnologia', descricao: 'Respostas simples sobre celular, Pix e golpes.' },
+];
 
 export default function Inicio() {
-  const { sessao, perfil } = useSessao();
-  const usuarioId = sessao?.user.id ?? null;
-  const { numero, erro, carregar } = useNumeroVinculo(usuarioId);
-  const { vinculos } = useVinculos(usuarioId, 'idoso');
-  const ativos = vinculos?.filter((v) => v.status === 'ativo') ?? [];
+  const { perfil } = useSessao();
   const primeiroNome = perfil?.nome.trim().split(/\s+/)[0];
+  const hoje = porExtenso(hojeIso());
 
   return (
-    <Tela titulo={primeiroNome ? `Olá, ${primeiroNome}` : 'Olá'}>
-      {/* RN-05 e RN-06: número fixo, o mesmo para todos os cuidadores. */}
-      <Cartao destaque>
-        <Texto variante="destaque">Seu número para o cuidador</Texto>
-        {numero ? (
-          <Texto
-            style={styles.numero}
-            accessibilityLabel={`Seu número é ${numero.split('').join(' ')}`}
+    <Tela
+      titulo={primeiroNome ? `Olá, ${primeiroNome}` : 'Olá'}
+      subtitulo={`Hoje é ${hoje}.`}
+    >
+      {MODULOS.map((modulo) => {
+        const emBreve = !modulo.rota;
+        return (
+          <CartaoToque
+            key={modulo.titulo}
+            rotulo={`${modulo.titulo}. ${modulo.descricao}${emBreve ? ' Em breve.' : ''}`}
+            onPress={modulo.rota ? () => router.push(modulo.rota as Href) : undefined}
+            destaque={!emBreve}
           >
-            {formatarPin(numero)}
-          </Texto>
-        ) : null}
-        <Aviso texto={erro} />
-        {erro ? <BotaoGrande label="Tentar de novo" onPress={() => void carregar()} /> : null}
-        <Texto>
-          Quem vai cuidar de você digita este número no aplicativo dele. Antes de valer, você
-          confirma aqui no seu celular.
-        </Texto>
-      </Cartao>
-
-      <Texto variante="destaque" accessibilityRole="header">
-        Quem acompanha você
-      </Texto>
-      {vinculos === null ? <Texto suave>Carregando...</Texto> : null}
-      {vinculos !== null && ativos.length === 0 ? (
-        <Texto suave>Ninguém ainda. Mostre o seu número para quem vai cuidar de você.</Texto>
-      ) : null}
-      {ativos.map((vinculo) => (
-        <Cartao key={vinculo.id}>
-          <Texto variante="destaque">{vinculo.nome}</Texto>
-          <Selo texto="Vê os seus remédios" tom="sucesso" />
-        </Cartao>
-      ))}
+            <View style={styles.linha}>
+              <Texto variante="titulo" style={styles.titulo}>
+                {modulo.titulo}
+              </Texto>
+              {emBreve ? null : (
+                <Texto variante="titulo" style={{ color: cores.primaria }}>
+                  ›
+                </Texto>
+              )}
+            </View>
+            <Texto suave={emBreve}>{modulo.descricao}</Texto>
+            {emBreve ? <Selo texto="Em breve" /> : null}
+          </CartaoToque>
+        );
+      })}
 
       <BotaoGrande
         label="Configurações"
@@ -66,12 +69,6 @@ export default function Inicio() {
 }
 
 const styles = StyleSheet.create({
-  numero: {
-    fontSize: 52,
-    lineHeight: 68,
-    fontWeight: '700',
-    letterSpacing: 4,
-    textAlign: 'center',
-    color: cores.primaria,
-  },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: espaco.medio },
+  titulo: { flex: 1 },
 });
