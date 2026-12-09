@@ -1,7 +1,7 @@
 # Plano: MVP do Aconchego
 
 Data: 2026-12-09
-Estado: fase 1 em andamento (tasks 1.1.1, 1.1.2 e 1.2.1 concluídas; spec e plano revistos em 2026-12-09)
+Estado: fase 1 em andamento (tasks 1.1.1, 1.1.2, 1.2.1 e 1.2.2 concluídas; spec e plano revistos em 2026-12-09)
 
 As regras de negócio vivem em [spec.md](spec.md) e são citadas aqui pelo código
 (RN-xx, RNF-xx), sem repetir o texto.
@@ -166,14 +166,14 @@ responsável acessa via `tem_vinculo_ativo(idoso_id)`.
 ## Contrato de API (RPC da fase 1)
 
 Chamadas com `supabase.rpc(nome, params)`. Erro de regra sobe com `raise exception`
-usando o código abaixo na mensagem, e o app traduz o código para texto amigável.
+(exceto em `solicitar_vinculo`, ver tabela) usando o código abaixo na mensagem, e o app traduz o código para texto amigável.
 
 | Função | Quem chama | Parâmetros | Retorno | Erros |
 |---|---|---|---|---|
 | `criar_perfil` | qualquer usuário sem perfil, com e-mail verificado | `p_papel`, `p_nome`, `p_versao_termos`, `p_aceita_saude` | linha de `profiles` | `PERFIL_JA_EXISTE`, `EMAIL_NAO_VERIFICADO`, `TERMOS_NAO_ACEITOS` |
 | `registrar_consentimento` | qualquer usuário com perfil | `p_tipo`, `p_versao`, `p_aceito` | linha de `consentimentos` | `TIPO_INVALIDO` |
 | `gerar_pin` | idoso | nenhum | `{ pin, expira_em }` | `SOMENTE_IDOSO` |
-| `solicitar_vinculo` | responsável | `p_pin` | `{ vinculo_id, idoso_nome }` | `SOMENTE_RESPONSAVEL`, `MUITAS_TENTATIVAS`, `PIN_INVALIDO` (inexistente ou expirado, sem distinguir), `JA_VINCULADO`, `LIMITE_RESPONSAVEIS` |
+| `solicitar_vinculo` | responsável | `p_pin` | linha `{ vinculo_id, idoso_nome, erro }`: em sucesso `erro` é nulo; em falha `vinculo_id` e `idoso_nome` são nulos e `erro` traz o código (NÃO lança exceção, para a tentativa errada ficar gravada) | `SOMENTE_RESPONSAVEL`, `MUITAS_TENTATIVAS`, `PIN_INVALIDO` (inexistente, expirado ou fora do formato, sem distinguir), `JA_VINCULADO`, `LIMITE_RESPONSAVEIS` |
 | `responder_vinculo` | idoso dono do vínculo | `p_vinculo_id`, `p_aceitar` | `status_vinculo` | `VINCULO_NAO_ENCONTRADO`, `VINCULO_NAO_PENDENTE` |
 | `encerrar_vinculo` | idoso ou responsável do vínculo | `p_vinculo_id` | `void` | `VINCULO_NAO_ENCONTRADO` |
 
@@ -280,7 +280,7 @@ na nuvem e não depende do computador de quem desenvolve.
   Maria e a si mesma e não lê o Carlos; sem login a API devolve 401.
 - **Pronto quando:** reset e testes verdes localmente. **Feito em 2026-12-09.**
 
-##### Task 1.2.2: funções de vínculo
+##### Task 1.2.2: funções de vínculo (concluída, falta só o `db push`)
 
 - **Contexto:** tabelas da task 1.2.1, sem funções.
 - **Visão de implementação:** as seis funções da tabela de contrato, todas
@@ -311,6 +311,18 @@ na nuvem e não depende do computador de quem desenvolve.
   encerrar torna falso.
 - **Pronto quando:** todos os testes verdes e `npx supabase db push` aplica no
   projeto remoto.
+- **Desvios (afetam o app, tasks 1.3.2 e 1.4.x):**
+  - `solicitar_vinculo` devolve o erro na coluna `erro` em vez de lançar. Um `raise exception`
+    desfaz a gravação da tentativa errada e o limite do RN-10 nunca contaria. O app lê `data[0].erro`.
+  - O limite de 3 responsáveis conta vínculos pendentes e ativos (não só ativos), senão 3 ativos
+    mais 2 pendentes dariam 5 ao aceitar. O plano original dizia "só ativos".
+  - Erros extras: `NAO_AUTENTICADO`, `NOME_INVALIDO`, `VERSAO_INVALIDA`, `PARAMETRO_INVALIDO`,
+    `PERFIL_NAO_ENCONTRADO`, `PIN_INDISPONIVEL`. `registrar_consentimento('dados_saude')` só vale para idoso.
+  - O PIN sai de `gen_random_uuid()` (criptográfico) e não de `random()`.
+  - "Consentimento vigente" = linha de maior `id` (várias linhas na mesma transação têm o mesmo `registrado_em`).
+  - Tentativas com mais de 1 dia são apagadas a cada chamada de `solicitar_vinculo`.
+- **Verificado em 2026-12-09:** 97 asserções pgTAP verdes (43 + 54). Mutando o código (limite 5 para 50, limite 3 para 30, PIN não apagado) os testes falham, ou seja, cobrem essas regras.
+
 
 #### Épico 1.3: entrada no app
 
