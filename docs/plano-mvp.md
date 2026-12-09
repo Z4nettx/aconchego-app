@@ -1,7 +1,7 @@
 # Plano: MVP do Aconchego
 
 Data: 2026-12-09
-Estado: rascunho, aguardando aprovação
+Estado: fase 1 em andamento (task 1.1.1 concluída)
 
 As regras de negócio vivem em [spec.md](spec.md) e são citadas aqui pelo código
 (RN-xx, RNF-xx), sem repetir o texto.
@@ -152,7 +152,7 @@ ajuda quem tenta adivinhar PIN a saber que acertou um número em uso.
 
 ```
 aconchego-app/
-  app/                 rotas do Expo Router: (idoso)/, (responsavel)/, (auth)/
+  src/app/             rotas do Expo Router: (idoso)/, (responsavel)/, (auth)/
   src/
     components/        componentes acessíveis base
     features/          vinculo/, remedios/, faturas/, duvidas/, conversa/
@@ -185,11 +185,11 @@ containers) e um projeto criado no painel do Supabase para o ambiente remoto.
   template. Adicionar `jest-expo`, `@testing-library/react-native`, ESLint do Expo e
   scripts `lint`, `typecheck` (`tsc --noEmit`) e `test` no `package.json`. Fixar a
   versão do SDK que o template instalar e anotar no README. Casos extremos: o
-  template pode criar a pasta `app/` com abas de exemplo, que saem inteiras; o
+  template pode criar a pasta `src/app/` com abas de exemplo, que saem inteiras; o
   `.gitignore` do template precisa manter `.env*` fora do git, conferir antes do
   primeiro commit.
 - **Arquivos:**
-  - criar: `package.json`, `app.json`, `tsconfig.json`, `app/_layout.tsx`, `app/index.tsx`, `jest.config.js`, `.env.example`
+  - criar: `package.json` (com o preset `jest-expo`), `app.json`, `tsconfig.json`, `src/app/_layout.tsx`, `src/app/index.tsx`, `eslint.config.js`, `.env.example`, `.gitattributes`
   - testar: `src/__tests__/smoke.test.tsx`
 - **Verificação:** `npm run typecheck && npm run lint && npm test` sem erro, e
   `npx expo start` abre a tela inicial vazia no emulador Android.
@@ -287,7 +287,7 @@ containers) e um projeto criado no painel do Supabase para o ambiente remoto.
   (perfil em cache do TanStack Query); token expirado e sem rede não desloga, mostra
   aviso "Sem internet" e tenta de novo ao reconectar.
 - **Arquivos:**
-  - criar: `src/lib/supabase.ts`, `src/lib/erros.ts`, `src/features/sessao/SessaoProvider.tsx`, `app/_layout.tsx` (alterar o da 1.1.1)
+  - criar: `src/lib/supabase.ts`, `src/lib/erros.ts`, `src/features/sessao/SessaoProvider.tsx`, `src/app/_layout.tsx` (alterar o da 1.1.1)
   - testar: `src/lib/__tests__/erros.test.ts`, `src/features/sessao/__tests__/redirecionamento.test.tsx`
 - **Verificação:** `npm test` cobre os três destinos do redirecionamento com o
   cliente mockado e a tradução de todos os códigos de erro do contrato.
@@ -308,7 +308,7 @@ containers) e um projeto criado no painel do Supabase para o ambiente remoto.
   mostra "Este e-mail já tem conta. Quer entrar?"; nome com só espaços é rejeitado
   pelo `zod` com a mesma regra de 1 a 60 caracteres do banco.
 - **Arquivos:**
-  - criar: `app/(auth)/boas-vindas.tsx`, `app/(auth)/idoso-nome.tsx`, `app/(auth)/idoso-notificacoes.tsx`, `app/(auth)/responsavel-entrar.tsx`, `app/(auth)/responsavel-cadastro.tsx`, `src/features/sessao/schemas.ts`
+  - criar: `src/app/(auth)/boas-vindas.tsx`, `src/app/(auth)/idoso-nome.tsx`, `src/app/(auth)/idoso-notificacoes.tsx`, `src/app/(auth)/responsavel-entrar.tsx`, `src/app/(auth)/responsavel-cadastro.tsx`, `src/features/sessao/schemas.ts`
   - testar: `src/features/sessao/__tests__/schemas.test.ts`
 - **Verificação:** `npm test` verde e, no emulador, um idoso chega à tela de PIN
   com 3 toques e o nome digitado; um responsável cria conta e chega à lista vazia de
@@ -333,7 +333,7 @@ containers) e um projeto criado no painel do Supabase para o ambiente remoto.
   dois pedidos ao mesmo tempo aparecem um depois do outro; tocar Não pede
   confirmação "Sim, recusar".
 - **Arquivos:**
-  - criar: `app/(idoso)/pin.tsx`, `app/(idoso)/_layout.tsx`, `src/features/vinculo/usePedidosPendentes.ts`, `src/features/vinculo/ModalAceite.tsx`
+  - criar: `src/app/(idoso)/pin.tsx`, `src/app/(idoso)/_layout.tsx`, `src/features/vinculo/usePedidosPendentes.ts`, `src/features/vinculo/ModalAceite.tsx`
   - testar: `src/features/vinculo/__tests__/formatarPin.test.ts`, `src/features/vinculo/__tests__/ModalAceite.test.tsx`
 - **Verificação:** com dois emuladores, o responsável pede o vínculo e o modal
   aparece no idoso em até 3 s; idoso com o app fechado vê o modal ao abrir.
@@ -351,7 +351,7 @@ containers) e um projeto criado no painel do Supabase para o ambiente remoto.
   minutos na tela, mas a fonte da verdade continua sendo o banco; vínculo recusado
   some da lista do responsável com aviso "João não aceitou o acompanhamento".
 - **Arquivos:**
-  - criar: `app/(responsavel)/index.tsx`, `app/(responsavel)/vincular.tsx`, `app/(idoso)/configuracoes.tsx`, `app/(responsavel)/configuracoes.tsx`, `src/features/vinculo/useVinculos.ts`
+  - criar: `src/app/(responsavel)/index.tsx`, `src/app/(responsavel)/vincular.tsx`, `src/app/(idoso)/configuracoes.tsx`, `src/app/(responsavel)/configuracoes.tsx`, `src/features/vinculo/useVinculos.ts`
   - testar: `src/features/vinculo/__tests__/normalizarPin.test.ts`
 - **Verificação:** roteiro manual com dois aparelhos: vincular, recusar, vincular
   de novo com PIN novo, aceitar, encerrar pelo idoso, conferir que o responsável
