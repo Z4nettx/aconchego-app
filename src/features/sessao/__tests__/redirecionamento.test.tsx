@@ -65,7 +65,7 @@ describe('redirecionamento', () => {
   it('idoso vai para a área do idoso', async () => {
     mockPerfil.resposta = comPerfil('idoso');
     await abrir();
-    expect(await screen.findByText('ir:/(idoso)/pin')).toBeTruthy();
+    expect(await screen.findByText('ir:/(idoso)/inicio')).toBeTruthy();
   });
 
   it('responsável vai para a área do responsável', async () => {
@@ -81,7 +81,7 @@ describe('redirecionamento', () => {
     );
     mockPerfil.resposta = semRede;
     await abrir();
-    expect(await screen.findByText('ir:/(idoso)/pin')).toBeTruthy();
+    expect(await screen.findByText('ir:/(idoso)/inicio')).toBeTruthy();
   });
 
   it('sem internet e sem cópia salva não manda ninguém para o cadastro', async () => {

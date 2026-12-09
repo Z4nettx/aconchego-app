@@ -100,29 +100,29 @@ select throws_ok(
   $$select * from public.registrar_consentimento('termos_privacidade', 'v1', true)$$,
   'P0001', 'PERFIL_NAO_ENCONTRADO', 'sem perfil não registra consentimento');
 
--- =========================================================== gerar_pin
+-- =========================================================== pin_vinculo
 set local request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000003';
-select throws_ok($$select * from public.gerar_pin()$$,
-  'P0001', 'SOMENTE_IDOSO', 'responsável não gera PIN');
+select throws_ok($$select public.pin_vinculo()$$,
+  'P0001', 'SOMENTE_IDOSO', 'cuidador não tem número de vínculo');
 
 set local request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000001';
-select results_eq($$select pin ~ '^[0-9]{6}$' from public.gerar_pin()$$,
-  array[true], 'gerar_pin devolve 6 dígitos');
-select results_eq(
-  $$select expira_em > now() + interval '14 minutes' from public.gerar_pin()$$,
-  array[true], 'o PIN vale 15 minutos');
+select results_eq($$select public.pin_vinculo() ~ '^[0-9]{6}$'$$,
+  array[true], 'pin_vinculo devolve 6 dígitos');
+select set_config('t.pin', public.pin_vinculo(), true);
+select results_eq($$select public.pin_vinculo() = current_setting('t.pin')$$,
+  array[true], 'o número é fixo: a segunda chamada devolve o mesmo');
 
 reset role;
 select results_eq(
   $$select count(*) from public.pins_vinculo
     where idoso_id = 'bbbbbbbb-0000-0000-0000-000000000001'$$,
-  array[1::bigint], 'gerar de novo substitui o PIN anterior (RN-07)');
+  array[1::bigint], 'só existe um número por idoso (RN-07)');
 
 -- =========================================================== solicitar_vinculo
 delete from public.pins_vinculo;
-insert into public.pins_vinculo (idoso_id, pin, expira_em) values
-  ('bbbbbbbb-0000-0000-0000-000000000001', '111111', now() + interval '15 minutes'),
-  ('bbbbbbbb-0000-0000-0000-000000000002', '222222', now() + interval '15 minutes');
+insert into public.pins_vinculo (idoso_id, pin) values
+  ('bbbbbbbb-0000-0000-0000-000000000001', '111111'),
+  ('bbbbbbbb-0000-0000-0000-000000000002', '222222');
 set local role authenticated;
 
 set local request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000001';
@@ -147,20 +147,20 @@ reset role;
 select results_eq(
   $$select status::text from public.vinculos where id = current_setting('t.vid1')::uuid$$,
   array['pendente'], 'o vínculo nasce pendente (RN-09)');
-select is_empty($$select 1 from public.pins_vinculo where pin = '111111'$$,
-  'o PIN some depois de usado (RN-06)');
+select results_eq($$select count(*) from public.pins_vinculo where pin = '111111'$$,
+  array[1::bigint], 'o número continua depois de usado (RN-06)');
 set local role authenticated;
 
 select results_eq($$select erro from public.solicitar_vinculo('111111')$$,
-  array['PIN_INVALIDO'], 'PIN já usado é inválido');
+  array['JA_VINCULADO'], 'usar o número de novo devolve JA_VINCULADO');
 
 reset role;
 select results_eq(
   $$select count(*) from public.tentativas_pin
     where responsavel_id = 'bbbbbbbb-0000-0000-0000-000000000003' and not acertou$$,
-  array[3::bigint], 'as 3 tentativas erradas foram gravadas');
-insert into public.pins_vinculo (idoso_id, pin, expira_em)
-values ('bbbbbbbb-0000-0000-0000-000000000001', '333333', now() + interval '15 minutes');
+  array[2::bigint], 'as 2 tentativas erradas foram gravadas');
+insert into public.pins_vinculo (idoso_id, pin)
+values ('bbbbbbbb-0000-0000-0000-000000000001', '333333') on conflict (idoso_id) do update set pin = excluded.pin;
 set local role authenticated;
 
 select results_eq($$select erro from public.solicitar_vinculo('333333')$$,
@@ -217,8 +217,8 @@ select results_eq(
   array[true], 'a recusa preenche respondido_em e encerrado_em');
 
 -- limite de 3 responsáveis (RN-04): R1 ativo + R3 e R4 pendentes
-insert into public.pins_vinculo (idoso_id, pin, expira_em)
-values ('bbbbbbbb-0000-0000-0000-000000000001', '444444', now() + interval '15 minutes');
+insert into public.pins_vinculo (idoso_id, pin)
+values ('bbbbbbbb-0000-0000-0000-000000000001', '444444') on conflict (idoso_id) do update set pin = excluded.pin;
 set local role authenticated;
 set local request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000005';
 select results_eq($$select coalesce(erro, 'OK') from public.solicitar_vinculo('444444')$$,
@@ -229,16 +229,16 @@ select set_config('t.vid3', (
     and responsavel_id = 'bbbbbbbb-0000-0000-0000-000000000005'), true);
 
 reset role;
-insert into public.pins_vinculo (idoso_id, pin, expira_em)
-values ('bbbbbbbb-0000-0000-0000-000000000001', '555555', now() + interval '15 minutes');
+insert into public.pins_vinculo (idoso_id, pin)
+values ('bbbbbbbb-0000-0000-0000-000000000001', '555555') on conflict (idoso_id) do update set pin = excluded.pin;
 set local role authenticated;
 set local request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000006';
 select results_eq($$select coalesce(erro, 'OK') from public.solicitar_vinculo('555555')$$,
   array['OK'], 'terceiro responsável pede vínculo');
 
 reset role;
-insert into public.pins_vinculo (idoso_id, pin, expira_em)
-values ('bbbbbbbb-0000-0000-0000-000000000001', '666666', now() + interval '15 minutes');
+insert into public.pins_vinculo (idoso_id, pin)
+values ('bbbbbbbb-0000-0000-0000-000000000001', '666666') on conflict (idoso_id) do update set pin = excluded.pin;
 set local role authenticated;
 set local request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000007';
 select results_eq($$select erro from public.solicitar_vinculo('666666')$$,
@@ -271,14 +271,10 @@ set local role authenticated;
 select results_eq($$select coalesce(erro, 'OK') from public.solicitar_vinculo('222222')$$,
   array['OK'], 'passados 15 minutos, o responsável volta a poder tentar');
 
--- PIN expirado
-reset role;
-insert into public.pins_vinculo (idoso_id, pin, expira_em)
-values ('bbbbbbbb-0000-0000-0000-000000000002', '777777', now() - interval '1 second');
-set local role authenticated;
+-- O número fixo serve para outro cuidador do mesmo idoso.
 set local request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000009';
-select results_eq($$select erro from public.solicitar_vinculo('777777')$$,
-  array['PIN_INVALIDO'], 'PIN expirado devolve PIN_INVALIDO');
+select results_eq($$select coalesce(erro, 'OK') from public.solicitar_vinculo('222222')$$,
+  array['OK'], 'o mesmo número serve para mais de um cuidador (RN-06)');
 
 -- =========================================================== encerrar_vinculo
 set local request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000007';

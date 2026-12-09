@@ -39,10 +39,10 @@ registra.
 
 ### 4.2 Vínculo por PIN
 
-- **RN-05** Ao terminar o primeiro acesso, o idoso vê o PIN em destaque na tela, com o texto "Mostre este número para quem vai cuidar de você". O PIN continua disponível em Configurações > Adicionar responsável.
-- **RN-06** O PIN tem 6 dígitos numéricos, vale 15 minutos e é de uso único. Ao expirar, o app gera outro automaticamente enquanto a tela estiver aberta.
-- **RN-07** Só existe um PIN válido por idoso. Gerar um novo invalida o anterior.
-- **RN-08** O responsável digita o PIN em Configurações > Vincular idoso. PIN válido cria um vínculo `pendente`.
+- **RN-05** Na tela inicial, o idoso vê o seu **número de vínculo** em destaque, com o texto "Quem vai cuidar de você digita este número no aplicativo dele". Não há botão separado para isso.
+- **RN-06** O número tem 6 dígitos, é **fixo e único** de cada idoso e serve para todos os cuidadores. Não vence e não se gasta com o uso.
+- **RN-07** Saber o número não dá acesso a nada: a proteção vem do aceite do idoso (RN-09) e do limite de tentativas (RN-10).
+- **RN-08** O cuidador digita o número em "Vincular idoso". Número válido cria um vínculo `pendente`.
 - **RN-09** O idoso recebe na tela a pergunta "Maria quer acompanhar você. Aceitar?" com botões grandes Sim e Não. Sim torna o vínculo `ativo`; Não o encerra. **Esta confirmação é um acréscimo ao fluxo original** e existe para impedir que um golpista que conseguiu o PIN por telefone ganhe acesso à rotina do idoso. Golpe por telefone contra idoso é o cenário de ataque mais provável deste app.
 - **RN-10** O responsável tem no máximo 5 tentativas erradas de PIN a cada 15 minutos. Na sexta, recebe "Muitas tentativas. Tente de novo em alguns minutos."
 - **RN-11** Não pode existir dois vínculos não encerrados entre o mesmo par idoso e responsável.
@@ -64,7 +64,7 @@ registra.
 - **RN-21** Uma fatura tem descrição, valor em reais com 2 casas, vencimento, forma de pagamento sugerida (`boleto`, `pix`, `debito_automatico`, `loterica`, `outro`) e código de pagamento opcional (linha digitável ou Pix copia e cola).
 - **RN-22** Fatura pode ser recorrente mensal. Se o dia de vencimento não existir no mês (ex.: 31 em fevereiro), vence no último dia do mês.
 - **RN-23** O idoso recebe lembrete local 3 dias antes e no dia do vencimento, às 09:00.
-- **RN-24** O idoso ou o responsável marca a fatura como paga. Fatura vencida e não paga aparece em vermelho no topo, com o texto "Venceu em 05/12".
+- **RN-24** Só o idoso vê e marca as faturas como pagas: as contas são **privadas do idoso** e o cuidador não tem acesso a elas. Fatura vencida e não paga aparece em vermelho no topo, com o texto "Venceu em 05/12".
 - **RN-25** Cada forma de pagamento tem um guia passo a passo ("Como pagar") com texto curto e ilustração por passo. Os guias são genéricos por canal (app do banco, Pix, lotérica, caixa eletrônico) e não reproduzem a marca nem as telas de nenhum banco.
 - **RN-26** O app **nunca** pede senha de banco, número de cartão, token, código de SMS nem dado bancário. Todo guia termina com o aviso "Nenhum banco liga pedindo senha ou código. Na dúvida, desligue e fale com seu responsável."
 - **RN-27** O código de pagamento pode ser copiado com um toque, com confirmação "Código copiado".
@@ -79,8 +79,8 @@ registra.
 
 ### 4.6 Supervisão e conversa
 
-- **RN-33** O responsável vê, para cada idoso vinculado: doses de hoje com estado, adesão aos remédios nos últimos 7 e 30 dias (doses tomadas / doses previstas), faturas a vencer e vencidas, dúvidas mais abertas e o histórico de atividades.
-- **RN-34** O histórico registra: dose tomada, pulada ou não confirmada; remédio criado, alterado ou desativado; fatura criada ou paga; dúvida aberta; vínculo criado ou encerrado. Atividades não podem ser editadas nem apagadas por ninguém pelo app.
+- **RN-33** A supervisão do cuidador é **só de saúde**. Para cada idoso vinculado, ele vê as doses de hoje com estado, a adesão aos remédios nos últimos 7 e 30 dias (doses tomadas / doses previstas), as dúvidas mais abertas e o histórico de atividades de saúde. Faturas nunca aparecem para o cuidador.
+- **RN-34** O histórico registra: dose tomada, pulada ou não confirmada; remédio criado, alterado ou desativado; dúvida aberta; vínculo criado ou encerrado. Atividades de fatura ficam só para o idoso. Atividades não podem ser editadas nem apagadas por ninguém pelo app.
 - **RN-35** Cada vínculo ativo tem uma conversa com mensagens de texto e de áudio. Áudio tem no máximo 2 minutos.
 - **RN-36** O idoso grava áudio segurando um botão grande e solta para enviar, com opção de cancelar.
 - **RN-37** Mensagem nova gera notificação push para o destinatário.
@@ -93,16 +93,12 @@ registra.
 
 ### 4.8 Persistência e retomada
 
-- **RN-41** A sessão fica salva no aparelho: quem entrou continua dentro até tocar em "Sair", mesmo depois de fechar o app ou reiniciar o celular.
+- **RN-41** A sessão fica salva no aparelho: quem entrou continua com a sessão (inclusive depois de "Sair", RN-66), mesmo depois de fechar o app ou reiniciar o celular. Para ver o conteúdo, vale a trava de entrada (4.11).
 - **RN-42** Toda ação do idoso (marcar dose, cadastrar remédio, marcar conta paga, escolher tamanho da letra) é gravada no aparelho no mesmo instante, antes de ir ao servidor, e sincronizada quando houver internet. Fechar o app, ficar sem bateria ou perder a conexão nunca perde o que foi feito.
-- **RN-43** O que o idoso estava preenchendo fica salvo como rascunho a cada alteração. Ao reabrir o app, ele volta à mesma tela, no mesmo passo e com os mesmos campos preenchidos, como se nada tivesse acontecido. Vale para cadastro, remédio, conta e mensagem digitada.
-- **RN-44** O rascunho só some quando o idoso conclui a tarefa ou toca em "Descartar" (com confirmação). Não expira por tempo.
-- **RN-45** Exceções à retomada, por segurança e para não executar nada sem querer:
-  - a **senha nunca é gravada** em rascunho; o idoso digita de novo ao retomar o cadastro;
-  - diálogo de confirmação de ação destrutiva ("Sim, excluir") **não** é retomado: o app volta para a tela anterior, sem executar nada;
-  - PIN que expirou enquanto o app estava fechado é substituído por um novo;
-  - gravação de áudio em andamento é interrompida pelo sistema ao fechar o app e é descartada; o app avisa "Sua gravação foi interrompida. Grave de novo".
-- **RN-46** Rascunho e dados locais pertencem a uma conta. Dois usuários no mesmo celular não veem o rascunho um do outro, e "Sair" apaga os dados locais da conta.
+- **RN-43** Como no ZanettiHub, o que fica salvo ao sair é o **login**, não a tela. Com o app em segundo plano, a trava de entrada cobre a tela atual e, depois da digital ou do PIN, a pessoa continua de onde parou, com o que tinha digitado. Se o app for fechado ou o celular reiniciar, ele abre na tela inicial depois da trava.
+- **RN-44** Não há rascunho gravado no aparelho. O que vale é o que foi concluído: dose marcada, remédio salvo, mensagem enviada (RN-42).
+- **RN-45** A senha nunca é gravada no aparelho.
+- **RN-46** Dados locais pertencem a uma conta. Dois usuários no mesmo celular não veem os dados um do outro, e tirar a conta do celular (RN-66) apaga os dados locais dela.
 
 ### 4.9 Entrega dos lembretes
 
@@ -141,6 +137,14 @@ registra.
 - **RN-60** Ao excluir a conta, os dados são apagados do banco na hora. Os backups do provedor expiram pelo prazo dele, que a Política informa.
 - **RN-61** A Política e os Termos identificam quem controla os dados e dão um e-mail de contato para dúvidas e pedidos, também visível em Configurações. Incidente de segurança tem procedimento próprio de comunicação aos afetados e à autoridade (processo da equipe, fora do app).
 
+### 4.11 Trava de entrada (digital e PIN)
+
+- **RN-62** Com a conta pronta, a pessoa cria um **PIN de entrada** de 6 números, digitado duas vezes, uma vez só por conta. Ele fica guardado no banco e vale em qualquer celular. A digital (só biometria forte) é ligada por aparelho, no cadastro do PIN ou em Configurações. Ao abrir o app, a digital é pedida sozinha; PIN e senha são as alternativas. O PIN de entrada não é o número de vínculo.
+- **RN-63** A tela de entrada aparece sempre que o app é aberto, e quando volta ao primeiro plano depois de **1 minuto** ou mais. Logo depois de entrar com e-mail e senha ela não aparece. O que estava sendo preenchido não se perde.
+- **RN-64** **5** PINs errados seguidos bloqueiam o PIN por **15 minutos**, contados no banco. A digital e a senha continuam funcionando. "Esqueci o PIN" leva à senha.
+- **RN-65** O PIN é guardado no banco só como hash bcrypt, numa tabela que nenhum usuário lê. O aparelho guarda uma cópia cifrada (armazenamento seguro do Android) para abrir o app sem internet. O backup automático do app é desligado. Uma digital nova cadastrada no celular desliga a entrada por digital.
+- **RN-66** "Sair" leva à tela de entrada e mantém a conta no aparelho. "Entrar em outra conta" (com confirmação) tira a conta do celular e apaga os dados locais dela, mas o PIN continua no banco e vale quando ela voltar.
+
 ## 5. Requisitos funcionais por tela
 
 ### Idoso
@@ -162,9 +166,9 @@ registra.
 
 | Tela | Conteúdo |
 |---|---|
-| Lista de idosos | Cartão por idoso com alerta de dose não confirmada e fatura vencida. |
-| Painel do idoso | Doses de hoje, adesão 7/30 dias, faturas, dúvidas mais abertas, atalho para conversa. |
-| Remédios e faturas do idoso | Mesmas ações de cadastro e edição do idoso. |
+| Lista de idosos | Cartão por idoso com a situação do vínculo e alerta de dose não confirmada. |
+| Painel do idoso | Doses de hoje, adesão 7/30 dias, dúvidas mais abertas, atalho para conversa. Sem faturas (RN-24). |
+| Remédios do idoso | Mesmas ações de cadastro e edição do idoso. |
 | Histórico | Linha do tempo de atividades com filtro por tipo. |
 | Vincular idoso | Campo de PIN, estado "Aguardando o aceite de João". |
 

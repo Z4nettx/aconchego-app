@@ -12,11 +12,14 @@ const MENSAGENS: Record<string, string> = {
   TERMOS_NAO_ACEITOS: 'Para continuar, aceite os Termos de Uso e a Política de Privacidade.',
   TIPO_INVALIDO: MENSAGEM_GENERICA,
   SOMENTE_IDOSO: 'Esta ação é só para quem usa o Aconchego como idoso.',
-  SOMENTE_RESPONSAVEL: 'Esta ação é só para quem acompanha um idoso.',
+  PIN_JA_DEFINIDO: 'Você já tem um PIN de entrada. Use o seu PIN.',
+  PIN_NAO_DEFINIDO: 'Falta criar o seu PIN de entrada.',
+  PIN_FORMATO_INVALIDO: 'O PIN precisa ter 6 números.',
+  SOMENTE_RESPONSAVEL: 'Esta ação é só para quem cuida de um idoso.',
   MUITAS_TENTATIVAS: 'Muitas tentativas. Tente de novo em alguns minutos.',
-  PIN_INVALIDO: 'Número inválido ou vencido. Peça um novo número para o idoso.',
+  PIN_INVALIDO: 'Não encontramos este número. Confira com o idoso e digite de novo.',
   JA_VINCULADO: 'Você já acompanha esta pessoa.',
-  LIMITE_RESPONSAVEIS: 'Esta pessoa já tem 3 responsáveis. Para entrar, um deles precisa sair.',
+  LIMITE_RESPONSAVEIS: 'Esta pessoa já tem 3 cuidadores. Para entrar, um deles precisa sair.',
   VINCULO_NAO_ENCONTRADO: 'Não encontramos este acompanhamento. Ele pode já ter sido encerrado.',
   VINCULO_NAO_PENDENTE: 'Este pedido já foi respondido.',
   // Extras das funções
@@ -47,7 +50,7 @@ export const CODIGOS_CONHECIDOS = Object.keys(MENSAGENS);
 /** O banco devolve o código como mensagem da exceção: só letras maiúsculas e sublinhado. */
 const FORMATO_CODIGO_BANCO = /^[A-Z][A-Z_]+$/;
 
-function ehErroDeRede(erro: { name?: unknown; message?: unknown }): boolean {
+export function ehErroDeRede(erro: { name?: unknown; message?: unknown }): boolean {
   const nome = String(erro.name ?? '');
   const mensagem = String(erro.message ?? '').toLowerCase();
   return (

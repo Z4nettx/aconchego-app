@@ -7,15 +7,22 @@ import { cores, espaco } from '@/theme/tokens';
 
 type Props = {
   titulo?: string;
+  /** Frase curta abaixo do título, dizendo para que serve a tela. */
+  subtitulo?: string;
   children: ReactNode;
 };
 
 /** Moldura padrão de tela: área segura, rolagem e título opcional. */
-export function Tela({ titulo, children }: Props) {
+export function Tela({ titulo, subtitulo, children }: Props) {
   return (
     <SafeAreaView style={styles.area}>
-      <ScrollView contentContainerStyle={styles.conteudo}>
-        {titulo ? <Texto variante="titulo">{titulo}</Texto> : null}
+      <ScrollView contentContainerStyle={styles.conteudo} keyboardShouldPersistTaps="handled">
+        {titulo ? (
+          <Texto variante="titulo" accessibilityRole="header">
+            {titulo}
+          </Texto>
+        ) : null}
+        {subtitulo ? <Texto suave>{subtitulo}</Texto> : null}
         {children}
       </ScrollView>
     </SafeAreaView>

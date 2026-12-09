@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 import { BotaoGrande } from '@/components/BotaoGrande';
 import { ConfirmarAcao } from '@/components/ConfirmarAcao';
@@ -7,15 +7,13 @@ import { Tela } from '@/components/Tela';
 import { Texto } from '@/components/Texto';
 import { useTamanhoFonte } from '@/features/preferencias/TamanhoFonteContext';
 import { NIVEIS_FONTE, ROTULO_POR_NIVEL } from '@/features/preferencias/tamanhoFonte';
-import { useRascunho } from '@/features/rascunho/useRascunho';
-import { ALVO_MINIMO, cores, espaco, fonte, raio } from '@/theme/tokens';
+import { espaco } from '@/theme/tokens';
 
 // Tela de desenvolvimento para conferir os componentes nos três tamanhos de letra.
 // Sai do app antes da publicação.
 export default function Amostra() {
   const { nivel, definirNivel } = useTamanhoFonte();
   const [confirmando, setConfirmando] = useState(false);
-  const [teste, definirTeste, descartarTeste, restaurado] = useRascunho('amostra', { texto: '' });
 
   return (
     <Tela titulo="Componentes">
@@ -30,25 +28,6 @@ export default function Amostra() {
           />
         ))}
       </View>
-
-      <Texto variante="destaque">Teste de rascunho</Texto>
-      <TextInput
-        accessibilityLabel="Texto de teste"
-        value={teste.texto}
-        onChangeText={(texto) => definirTeste({ texto })}
-        style={{
-          minHeight: ALVO_MINIMO,
-          borderWidth: 2,
-          borderColor: cores.primaria,
-          borderRadius: raio,
-          paddingHorizontal: espaco.medio,
-          fontSize: fonte.corpo,
-          color: cores.texto,
-          backgroundColor: cores.superficie,
-        }}
-      />
-      {restaurado ? <Texto suave>Recuperado do que estava salvo.</Texto> : null}
-      <BotaoGrande label="Descartar texto" variante="secundario" onPress={descartarTeste} />
 
       <Texto variante="destaque">Texto de corpo</Texto>
       <Texto>

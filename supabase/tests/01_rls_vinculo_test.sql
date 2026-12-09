@@ -169,20 +169,20 @@ select lives_ok(
   'RN-11: depois de encerrado, o mesmo par pode se vincular de novo');
 
 select throws_ok(
-  $$insert into public.pins_vinculo (idoso_id, pin, expira_em)
-    values ('aaaaaaaa-0000-0000-0000-000000000001', 'abc123', now())$$,
+  $$insert into public.pins_vinculo (idoso_id, pin)
+    values ('aaaaaaaa-0000-0000-0000-000000000001', 'abc123')$$,
   '23514', null, 'PIN com letras é recusado');
 select throws_ok(
-  $$insert into public.pins_vinculo (idoso_id, pin, expira_em)
-    values ('aaaaaaaa-0000-0000-0000-000000000001', '12345', now())$$,
+  $$insert into public.pins_vinculo (idoso_id, pin)
+    values ('aaaaaaaa-0000-0000-0000-000000000001', '12345')$$,
   '23514', null, 'PIN com menos de 6 dígitos é recusado');
 select lives_ok(
-  $$insert into public.pins_vinculo (idoso_id, pin, expira_em)
-    values ('aaaaaaaa-0000-0000-0000-000000000001', '123456', now() + interval '15 minutes')$$,
+  $$insert into public.pins_vinculo (idoso_id, pin)
+    values ('aaaaaaaa-0000-0000-0000-000000000001', '123456')$$,
   'PIN válido é aceito');
 select throws_ok(
-  $$insert into public.pins_vinculo (idoso_id, pin, expira_em)
-    values ('aaaaaaaa-0000-0000-0000-000000000002', '123456', now() + interval '15 minutes')$$,
+  $$insert into public.pins_vinculo (idoso_id, pin)
+    values ('aaaaaaaa-0000-0000-0000-000000000002', '123456')$$,
   '23505', null, 'dois usuários não têm o mesmo PIN ao mesmo tempo');
 
 select throws_ok(

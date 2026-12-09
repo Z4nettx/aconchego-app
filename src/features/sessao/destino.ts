@@ -14,7 +14,7 @@ export type Grupo = 'auth' | 'idoso' | 'responsavel';
 
 export type Destino = {
   grupo: Grupo;
-  rota: '/(auth)/boas-vindas' | '/(auth)/cadastro' | '/(idoso)/pin' | '/(responsavel)/idosos';
+  rota: '/(auth)/boas-vindas' | '/(auth)/cadastro' | '/(idoso)/inicio' | '/(responsavel)/idosos';
 };
 
 /**
@@ -26,6 +26,6 @@ export function destinoDe(estado: EstadoSessao): Destino | null {
   if (!estado.temSessao) return { grupo: 'auth', rota: '/(auth)/boas-vindas' };
   if (estado.perfil === undefined) return null;
   if (estado.perfil === null) return { grupo: 'auth', rota: '/(auth)/cadastro' };
-  if (estado.perfil.papel === 'idoso') return { grupo: 'idoso', rota: '/(idoso)/pin' };
+  if (estado.perfil.papel === 'idoso') return { grupo: 'idoso', rota: '/(idoso)/inicio' };
   return { grupo: 'responsavel', rota: '/(responsavel)/idosos' };
 }

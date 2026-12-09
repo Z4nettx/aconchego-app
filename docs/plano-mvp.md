@@ -361,7 +361,7 @@ alerta, não devolver `idoso_nome` antes do aceite (muda o RN-38) ou CAPTCHA no 
   - Proteção das rotas com `Stack.Protected` em `src/features/sessao/Navegacao.tsx`.
   - Para o celular falar com o Supabase local: `adb reverse tcp:54321 tcp:54321`, com o `.env` apontando para `http://127.0.0.1:54321`.
 
-##### Task 1.3.2: boas-vindas, cadastro verificado e entrada
+##### Task 1.3.2: boas-vindas, cadastro verificado e entrada (código pronto, falta o cadastro completo no aparelho)
 
 - **Contexto:** sessão da task 1.3.1 e rascunhos da task 1.5.1 (esta task roda depois
   da 1.5.1, porque o cadastro é o primeiro formulário que precisa de retomada). As
@@ -402,10 +402,40 @@ alerta, não devolver `idoso_nome` antes do aceite (muda o RN-38) ou CAPTCHA no 
   aparecem na tabela `consentimentos`.
 - **Pronto quando:** os dois caminhos funcionam contra o Supabase remoto, os perfis
   aparecem em `profiles` e os aceites em `consentimentos`.
+- **Desvios (2026-12-09):**
+  - Sem `react-hook-form`: o estado do formulário é o rascunho compartilhado `CadastroProvider`, e o `zod` valida.
+  - O rascunho do cadastro fica sempre no escopo "sem usuário", porque a sessão nasce no meio do fluxo. Se o e-mail do rascunho não for o da conta que entrou, ele é descartado.
+  - Código errado e código vencido chegam do Supabase com o mesmo erro, então há uma frase só.
+  - "Esqueci minha senha" fica para a task 6.3.
+  - Alarme exato pedido com `requestExactAlarmPermissionsAsync` do `expo-notifications`.
+  - Botão "Sair" provisório nas telas do idoso e do responsável (vai para Configurações na 1.4.2).
+
+##### Task 1.3.3: trava de entrada com digital e PIN (RN-62 a RN-66)
+
+- Pedida em 2026-12-09, com a mesma lógica do ZanettiHub: PIN de 6 números, bloqueio de 15 minutos após 5 erros, "Sair" mantém PIN e digital. Tolerância de 1 minuto fora do app.
+- Arquivos: `src/features/trava/{trava.ts,biometria.ts,TecladoPin.tsx,TravaProvider.tsx,TelaBloqueio.tsx,TelaCriarPin.tsx}`, com testes.
+- A trava é um `Modal` por cima das telas, que continuam montadas.
+- Módulos: `expo-local-authentication`, `expo-secure-store`, `expo-crypto`.
+- Verificação no aparelho: criar o PIN, fechar e reabrir em menos e em mais de 1 minuto, entrar com a digital, errar o PIN 5 vezes, tocar em Sair e entrar com o PIN.
+
+##### Revisão de 2026-12-09: PIN no banco, número fixo e contas privadas
+
+- Pedida depois do primeiro teste com duas contas. Migration `20261210000400_pin_entrada_e_vinculo_fixo.sql`.
+- **PIN de entrada no banco** (`pins_entrada`, bcrypt, funções `tem_pin_entrada`, `definir_pin_entrada`, `conferir_pin_entrada`). Criado uma vez por conta; o bloqueio de 15 minutos é contado no banco. O aparelho guarda só uma cópia para abrir sem internet. Trocar o PIN fica para a task 6.3, com a recuperação de senha.
+- **Número de vínculo fixo** (`pin_vinculo()` no lugar de `gerar_pin()`, coluna `expira_em` removida). Mostrado na tela inicial do idoso, que passou de `pin.tsx` para `inicio.tsx`. O botão "Adicionar responsável" saiu.
+- **Risco aceito:** com o número fixo, a pendência de segurança de tentativas com várias contas pesa mais. Continua valendo o aceite do idoso (RN-09).
+- **Contas privadas do idoso** (RN-24, RN-33, RN-34): muda o escopo das fases 3 e 5.
+- Visual: componentes `Cartao`, `Selo` e `Aviso`, saudação pelo nome e subtítulo nas telas.
+- Testes do banco: `03_pin_entrada_test.sql` (14) e os de vínculo adaptados. 111 passando.
+- **Retomada como no ZanettiHub** (RN-43 a RN-45): saem `features/rascunho/` (rascunho em disco e volta à última tela). O cadastro fica só na memória, num `CadastroProvider` acima da navegação. As tasks 1.5.1 e 1.5.2 ficam substituídas por esta regra.
+
+##### Correção na 1.3.2: senha de cadastro recomeçado
+
+- O Supabase não troca a senha quando `signUp` é repetido para um e-mail ainda não verificado. Agora o app grava a senha digitada depois do código certo. Se o app for fechado na tela do código, a senha (que não vai para o disco) continua a da primeira tentativa. A saída será "Esqueci minha senha" (task 6.3).
 
 #### Épico 1.4: telas de vínculo
 
-##### Task 1.4.1: PIN do idoso e pedido de aceite
+##### Task 1.4.1: PIN do idoso e pedido de aceite (código pronto, Realtime aplicado na nuvem; falta testar com um responsável, depois da 1.4.2)
 
 - **Contexto:** `gerar_pin` e `responder_vinculo` da task 1.2.2.
 - **Visão de implementação:** tela de PIN com os 6 dígitos em fonte de 48pt,
@@ -426,7 +456,9 @@ alerta, não devolver `idoso_nome` antes do aceite (muda o RN-38) ou CAPTCHA no 
   aparece no idoso em até 3 s; idoso com o app fechado vê o modal ao abrir.
 - **Pronto quando:** aceitar e recusar mudam o status no banco e o modal some.
 
-##### Task 1.4.2: vincular idoso e lista do responsável
+- **Desvios (2026-12-09):** migration `20261210000300_realtime_vinculos.sql` (a tabela não estava no Realtime). O aceite só aparece com o app destravado. `formatarPin.ts` e `PedidosContext.tsx` além dos arquivos listados.
+
+##### Task 1.4.2: vincular idoso e lista do responsável (código pronto, falta o roteiro com dois aparelhos)
 
 - **Contexto:** `solicitar_vinculo` e `encerrar_vinculo` da task 1.2.2.
 - **Visão de implementação:** tela com campo numérico de 6 dígitos (teclado
@@ -445,6 +477,8 @@ alerta, não devolver `idoso_nome` antes do aceite (muda o RN-38) ou CAPTCHA no 
   perde o cartão. `npm test` verde.
 - **Pronto quando:** o roteiro passa inteiro e os critérios de aceite 1, 2, 3 e o
   de RLS do MVP estão marcados.
+
+- **Desvios (2026-12-09):** a tela do responsável se chama `ajustes.tsx`, para não haver duas rotas `/configuracoes`. O aviso de pedido não aceito depende do nome guardado no aparelho (`recusados.ts`), porque o banco não deixa lê-lo depois. "Sair" passou das telas principais para as Configurações. `usePedidosPendentes` usa `useVinculos`.
 
 #### Épico 1.5: persistência e retomada (executa antes da task 1.3.2)
 
@@ -567,7 +601,8 @@ identificador no Android, e o custo de um `pg_cron` a cada minuto no plano gratu
 
 **Épico 3.1: faturas.** Migration de `faturas`, listagem vencidas/próximas/pagas,
 valor em centavos no app e `numeric(10,2)` no banco, recorrência com ajuste de fim de
-mês (RN-22) calculada numa função testada com fevereiro bissexto e não bissexto.
+mês (RN-22) calculada numa função testada com fevereiro bissexto e não bissexto. A
+policy de `faturas` libera só o próprio idoso, nunca `tem_vinculo_ativo` (RN-24).
 
 **Épico 3.2: lembretes de fatura.** Triggers `DATE` 3 dias antes e no dia, às 09:00
 (RN-23), reagendados junto com os de remédio no mesmo módulo.
@@ -589,7 +624,8 @@ lá.
 ### Fase 5: supervisão, conversa e push (épico)
 
 **Épico 5.1: painel do responsável.** Adesão 7/30 dias por view no banco, doses de
-hoje, faturas, dúvidas mais abertas e histórico filtrável (RN-33, RN-34).
+hoje, dúvidas mais abertas e histórico filtrável (RN-33, RN-34). Sem faturas: as
+contas são privadas do idoso (RN-24).
 
 **Épico 5.2: conversa de texto e áudio.** Tabela `mensagens`, Realtime, gravação com
 `expo-audio` segurando o botão (RN-36), upload em bucket privado com policy por
