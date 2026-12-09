@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { mensagemDeErro } from '@/lib/erros';
-import { lerRascunho, salvarRascunho } from '@/lib/persistencia';
+import { lerLocal, salvarLocal } from '@/lib/persistencia';
 import { supabase } from '@/lib/supabase';
 
 const NOME = 'numero-vinculo';
@@ -13,7 +13,7 @@ export function useNumeroVinculo(idosoId: string | null) {
 
   const carregar = useCallback(async () => {
     if (!idosoId) return;
-    const guardado = await lerRascunho<string>(idosoId, NOME);
+    const guardado = await lerLocal<string>(idosoId, NOME);
     if (guardado) setNumero(guardado);
     const { data, error } = await supabase.rpc('pin_vinculo');
     if (error) {
@@ -22,7 +22,7 @@ export function useNumeroVinculo(idosoId: string | null) {
     }
     setErro(null);
     setNumero(data as string);
-    await salvarRascunho(idosoId, NOME, data as string);
+    await salvarLocal(idosoId, NOME, data as string);
   }, [idosoId]);
 
   useEffect(() => {

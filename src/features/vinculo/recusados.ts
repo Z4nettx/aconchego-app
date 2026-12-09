@@ -1,4 +1,4 @@
-import { lerRascunho, salvarRascunho } from '@/lib/persistencia';
+import { lerLocal, salvarLocal } from '@/lib/persistencia';
 
 import type { Vinculo } from './useVinculos';
 
@@ -26,17 +26,17 @@ export function conferir(memoria: Memoria, abertos: Vinculo[]): Memoria {
 }
 
 const ler = async (usuarioId: string) =>
-  (await lerRascunho<Memoria>(usuarioId, NOME)) ?? VAZIA;
+  (await lerLocal<Memoria>(usuarioId, NOME)) ?? VAZIA;
 
 export async function atualizarMemoria(usuarioId: string, abertos: Vinculo[]) {
   const nova = conferir(await ler(usuarioId), abertos);
-  await salvarRascunho(usuarioId, NOME, nova);
+  await salvarLocal(usuarioId, NOME, nova);
   return nova.recusados;
 }
 
 export async function esquecerPendente(usuarioId: string, vinculoId: string) {
   const memoria = await ler(usuarioId);
-  await salvarRascunho(usuarioId, NOME, {
+  await salvarLocal(usuarioId, NOME, {
     ...memoria,
     pendentes: memoria.pendentes.filter((p) => p.id !== vinculoId),
   });
@@ -45,6 +45,6 @@ export async function esquecerPendente(usuarioId: string, vinculoId: string) {
 export async function dispensarAviso(usuarioId: string, vinculoId: string) {
   const memoria = await ler(usuarioId);
   const recusados = memoria.recusados.filter((r) => r.id !== vinculoId);
-  await salvarRascunho(usuarioId, NOME, { ...memoria, recusados });
+  await salvarLocal(usuarioId, NOME, { ...memoria, recusados });
   return recusados;
 }

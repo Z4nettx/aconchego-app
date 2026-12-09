@@ -118,7 +118,7 @@ registra.
 
 - **RN-51** Depois de preencher nome, e-mail e senha, o idoso recebe por e-mail um **código** e o digita no app. Não há link: ele não sai do app nem depende de abrir um navegador. A conta só fica utilizável (perfil criado, PIN exibido) depois do código correto.
 - **RN-52** Antes de enviar o código, o app mostra o e-mail digitado em fonte grande com "Este e-mail está certo?" e o botão "Corrigir". Na tela do código há "Reenviar código", com intervalo mínimo entre reenvios, e o campo aceita colar o código.
-- **RN-53** Quem tenta entrar com uma conta cujo e-mail ainda não foi verificado cai direto no passo do código. Fechar o app nesse passo e reabrir volta a ele, com o e-mail preenchido (RN-43).
+- **RN-53** Quem tenta entrar com uma conta cujo e-mail ainda não foi verificado cai direto no passo do código. Fechar o app nesse passo e reabrir leva às boas-vindas; basta entrar com e-mail e senha para voltar ao código.
 
 **Consentimento e transparência**
 

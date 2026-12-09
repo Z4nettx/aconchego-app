@@ -1,7 +1,7 @@
 # Plano: MVP do Aconchego
 
 Data: 2026-12-09
-Estado: fase 1 em andamento (tasks 1.1.1, 1.1.2, 1.2.1, 1.2.2, 1.3.1, 1.5.1 e 1.5.2 concluídas; spec e plano revistos em 2026-12-09)
+Estado: fase 1 concluída em 2026-12-09 (commit `10c8659`); fase 2 detalhada, nenhuma task dela iniciada
 
 As regras de negócio vivem em [spec.md](spec.md) e são citadas aqui pelo código
 (RN-xx, RNF-xx), sem repetir o texto.
@@ -34,10 +34,10 @@ carga.
 ## Critérios de aceite do MVP
 
 - [ ] Idoso instala, preenche nome, e-mail e senha, digita o código recebido por e-mail e vê o PIN em menos de 5 minutos.
-- [ ] Conta com e-mail não verificado não chega ao PIN nem a nenhuma tela do app, e fechar o app no passo do código reabre nele.
+- [x] Conta com e-mail não verificado não chega ao PIN nem a nenhuma tela do app, e entrar com ela leva direto ao passo do código.
 - [ ] Cadastro sem aceitar os Termos não conclui, e o aceite fica registrado com versão e data.
 - [ ] Idoso que recusa o consentimento de saúde usa o app sem o módulo de remédios.
-- [ ] Idoso preenche metade de um formulário, fecha o app à força, reabre e está na mesma tela com os mesmos campos (menos a senha).
+- [x] Idoso sai do app no meio de um formulário e, ao voltar e destravar, continua de onde parou; fechar o app à força abre no Início depois da trava (RN-43, como no ZanettiHub).
 - [ ] Idoso fecha o app à força depois de cadastrar um remédio e o lembrete toca no horário.
 - [ ] Lembrete toca no horário depois de reiniciar o celular, sem abrir o app.
 - [ ] Responsável digita o PIN, idoso aceita, e o painel do responsável mostra o idoso.
@@ -62,8 +62,8 @@ carga.
 | Consentimento em tabela própria, só de inserção | RN-54 e RN-55. Cada aceite ou retirada vira uma linha com tipo, versão e data; o estado vigente é a linha mais recente. Serve de prova e permite retirar o consentimento sem perder o histórico |
 | Textos legais versionados no repositório (`src/content/legal/`) | O app compara a versão aceita com a atual e pede novo aceite quando muda. Os textos são rascunhos até um advogado revisar |
 | Banco na nuvem do Supabase, região São Paulo; Docker só no desenvolvimento | O app em produção fala com o projeto na nuvem e **não depende do computador do Eduardo**. O Docker serve só para rodar o banco local e os testes de RLS enquanto se desenvolve |
-| Rascunhos e última tela em `AsyncStorage` por usuário, sem senha | RN-43 a RN-46. É armazenamento sem criptografia, então nada sensível entra nele |
-| Gravar no aparelho antes do servidor (fila offline) | RN-42. O TanStack Query persiste o cache e as mutações pendentes |
+| Só o login fica salvo; formulário vive na memória | RN-43 a RN-45, revisto em 2026-12-09 a pedido do Eduardo, com a mesma lógica do ZanettiHub. Sem rascunho em disco, não há dado sensível sem criptografia no `AsyncStorage` |
+| Gravar no aparelho antes do servidor (fila offline) | RN-42. Na fase 2, fila própria de doses no `AsyncStorage` (ver decisões da fase 2) |
 | Push remoto de segunda via para as doses, já na fase 2 | RN-49. Obriga a usar development build desde a fase 2, porque o push remoto não funciona no Expo Go para Android |
 | Permissão de alarme exato pedida no cadastro | RN-48. No Android 14 ou superior vem negada por padrão, e `USE_EXACT_ALARM` é restrita pelo Google Play a apps de despertador e agenda, então o caminho é `SCHEDULE_EXACT_ALARM` com pedido ao usuário |
 | Papel em `profiles.papel`, não no JWT | Evita depender de refresh de token e de custom claims; as policies consultam a tabela |
@@ -71,7 +71,7 @@ carga.
 | Aceite do idoso antes do vínculo ficar ativo | RN-09: proteção contra golpe por telefone, acréscimo ao fluxo pedido |
 | Lembretes como notificação local agendada no aparelho | RNF-09: funciona sem internet; push remoto só para avisar o responsável e para chat |
 | `expo-notifications` com triggers `WEEKLY` por dia e horário | O trigger semanal recebe `weekday`, `hour` e `minute`, o que cobre "dias da semana" sem agendar data por data |
-| TanStack Query para estado de servidor, sem store global | Cache, refetch e modo offline de mutação prontos; o pouco estado local cabe em Context |
+| Sem TanStack Query por enquanto; hooks com Realtime e cópia local | Os hooks da fase 1 (`useVinculos`, `useNumeroVinculo`) bastaram. Reavaliar na fase 3 |
 | `react-hook-form` + `zod` nos formulários | Validação declarada uma vez, equivalente ao Form Request |
 | Dúvidas como conteúdo versionado no repositório (`content/duvidas/*.json`) | Funciona offline, revisável por PR, sem CMS no MVP |
 | Valor em `numeric(10,2)` no banco e centavos inteiros no app | Mesmo cuidado de precisão do `decimal(10,2)` + `$casts`; nada de `float` com dinheiro |
@@ -199,7 +199,7 @@ aconchego-app/
 
 ## Fases
 
-### Fase 1: fundação, contas e vínculo (detalhada)
+### Fase 1: fundação, contas e vínculo (concluída em 2026-12-09)
 
 Termina com: idoso e responsável criam conta, o vínculo por PIN funciona de ponta a
 ponta com aceite, e o acesso está protegido por RLS testado.
@@ -480,7 +480,7 @@ alerta, não devolver `idoso_nome` antes do aceite (muda o RN-38) ou CAPTCHA no 
 
 - **Desvios (2026-12-09):** a tela do responsável se chama `ajustes.tsx`, para não haver duas rotas `/configuracoes`. O aviso de pedido não aceito depende do nome guardado no aparelho (`recusados.ts`), porque o banco não deixa lê-lo depois. "Sair" passou das telas principais para as Configurações. `usePedidosPendentes` usa `useVinculos`.
 
-#### Épico 1.5: persistência e retomada (executa antes da task 1.3.2)
+#### Épico 1.5: persistência e retomada (substituído em 2026-12-09, ver Desvios)
 
 Fundação das regras RN-41 a RN-46. Fica na fase 1 porque todo formulário das fases
 seguintes depende dela, e retrofitar rascunho em tela pronta custa mais que nascer com ele.
@@ -558,44 +558,340 @@ APK de release pelo Gradle e `adb install`, sem Expo Go (comandos no README). Id
 `com.zanetti.aconchego`. A saída web `server` do template saiu do `app.json`, porque quebrava o
 empacotamento do release. Isso antecipa o identificador que a fase 2 pedia.
 
-### Fase 2: remédios e lembretes (épico)
+### Fase 2: remédios e lembretes (detalhada em 2026-12-09)
 
-**Épico 2.1: cadastro de remédios.** Migration de `medicamentos`, `doses` e
-`atividades` com RLS por `tem_vinculo_ativo`, formulário de um campo por passo
-(RN-13), edição pelo responsável gerando atividade (RN-14). O módulo só abre
-com consentimento de saúde vigente (RN-55): a tela confere, e uma policy no banco
-recusa inserir remédio ou dose sem ele.
+Termina com: o idoso (ou o cuidador) cadastra um remédio, o lembrete toca no horário
+exato com o app fechado, sem internet e depois de reiniciar o celular, "Tomei" na
+notificação registra a dose sem abrir o app, o cuidador vê a dose como tomada, e dose
+sem resposta em 60 minutos vira `nao_confirmada` no banco. O push ao cuidador (RN-19)
+e a segunda via (RN-49) fecham a fase no épico 2.5.
 
-**Épico 2.2: agendamento local.** `src/lib/notificacoes.ts` traduz cada par
-(dia da semana, horário) em um trigger `WEEKLY` e cancela e reagenda tudo a cada
-mudança, usando o id do remédio no `identifier` da notificação. Categoria com as
-ações Tomei e Lembrar em 10 min (RN-15, RN-18). Reagendamento ao abrir o app e ao
-receber mudança via Realtime (RNF-11). A documentação do `expo-notifications` diz que
-ele reagenda as notificações quando o aparelho reinicia (permissão
-`RECEIVE_BOOT_COMPLETED`); isso precisa ser provado no celular, reiniciando-o com
-um remédio agendado. Declarar `SCHEDULE_EXACT_ALARM` no `app.json`, checar com
-`getExactAlarmPermissionsAsync` a cada abertura e pedir com
-`requestExactAlarmPermissionsAsync` (RN-48); se o usuário revogar a permissão, o
-Android reinicia o app e a promessa nunca resolve, então a checagem na abertura é
-obrigatória. Conferir antes o limite de notificações pendentes do iOS, que afeta quem
-tem muitos remédios.
+**Escopo de fora desta fase:** remédio "se necessário" (sem horário), estoque e aviso
+de acabar, foto da caixa, dose variável por dia, horários diferentes por dia da
+semana, histórico de adesão com gráfico, iOS (o código não bloqueia, mas não é testado).
 
-**Épico 2.3: registro de doses.** Resposta pela notificação ou pelo alerta em tela
-cheia (RN-16) grava a dose; fila de mutações offline do TanStack Query (RNF-10);
-janela de 12 h para marcar depois (RN-20).
+**Decisões desta fase**
 
-**Épico 2.4: dose não confirmada.** `pg_cron` a cada 5 minutos marca
-`nao_confirmada` o que passou de 60 min (RN-17). O push ao responsável (RN-19) usa a
-infraestrutura do épico 2.5.
+| Decisão | Porquê |
+|---|---|
+| Agendar com `delivery: 'alarmClock'` quando houver permissão de alarme exato | Conferido em `node_modules/expo-notifications` (`ExpoSchedulingDelegate.kt`): usa `setAlarmClock()`, que o Android e as políticas de bateria dos fabricantes não adiam. Sem a permissão, o próprio módulo cai para `bestEffort` |
+| Gatilho `WEEKLY` para remédio de uso contínuo; gatilho `DATE`, dose a dose, para os próximos 7 dias de remédio que começa ou termina nesse intervalo | O gatilho semanal não conhece data de fim: um remédio de 5 dias continuaria tocando até o app abrir de novo. Dias da semana de 1 a 7 com 1 = domingo, conferido no `.d.ts` |
+| Dose só vira linha no banco quando é respondida ou quando o servidor a marca `nao_confirmada` | Gerar linhas `pendente` exige um job criando doses futuras e limpando as de remédio alterado. `pendente` é derivado: horário já passou, menos de 60 min, sem linha |
+| Fila de doses própria no `AsyncStorage`, sem TanStack Query | Só a marcação de dose precisa funcionar sem internet nesta fase (RNF-10). Uma fila de um tipo só cabe em um arquivo e se testa sem mock de biblioteca. TanStack volta a ser avaliado se a fase 3 precisar de outra mutação offline |
+| "Tomei" e "Lembrar em 10 min" respondidos sem abrir o app, por `expo-task-manager` + `Notifications.registerTaskAsync` | O `.d.ts` instalado diz que, só no Android, a tarefa roda no toque de ação com o app em segundo plano ou fechado. É dependência nativa nova: exige `npx expo install expo-task-manager` e nova compilação. Plano B na task 2.2.3 |
+| Fuso do idoso em `profiles.fuso`, padrão `America/Sao_Paulo` | O job de `nao_confirmada` roda no servidor em UTC e precisa saber que "08:00" é 08:00 de onde o idoso está. O app grava o fuso do aparelho ao abrir |
+| Horário escolhido com botões de mais e menos (hora de 1 em 1, minuto de 5 em 5), sem seletor nativo | Nenhum seletor de data está instalado, e o seletor de relógio do Android é difícil para o idoso. Botões grandes de 56pt seguem RNF-01 |
+| Fim do remédio como "Uso contínuo" ou "Por quantos dias" | Mais fácil que escolher data no calendário; o app calcula `fim` |
 
-**Épico 2.5: segunda via por push (RN-49).** Passa a usar development build (EAS
-`development`), porque push remoto não funciona no Expo Go para Android. Tabela
-`push_tokens` (idoso e responsável), registro do token ao entrar e ao abrir o app,
-Edge Function chamada pelo `pg_cron` que envia o push das doses do minuto pelo serviço
-de push do Expo, com o mesmo `identifier` da notificação local para o sistema exibir
-uma só. A mesma função serve ao aviso de dose não confirmada (RN-19). Conferir na
-hora de detalhar: credenciais FCM no EAS, o comportamento de dois avisos com o mesmo
-identificador no Android, e o custo de um `pg_cron` a cada minuto no plano gratuito.
+**Schema da fase 2 (contrato)**
+
+```sql
+create type public.status_dose as enum ('tomada', 'pulada', 'nao_confirmada');
+
+alter table public.profiles add column fuso text not null default 'America/Sao_Paulo';
+
+create table public.medicamentos (
+  id uuid primary key default gen_random_uuid(),
+  idoso_id uuid not null references public.profiles (id) on delete cascade,
+  nome text not null check (char_length(nome) between 1 and 80),
+  dosagem text not null check (char_length(dosagem) between 1 and 80),
+  instrucoes text check (char_length(instrucoes) <= 200),
+  horarios time[] not null check (cardinality(horarios) between 1 and 8),
+  dias_semana smallint[] not null default '{1,2,3,4,5,6,7}'
+    check (cardinality(dias_semana) between 1 and 7 and dias_semana <@ '{1,2,3,4,5,6,7}'),
+  inicio date not null default current_date,
+  fim date check (fim is null or fim >= inicio),
+  ativo boolean not null default true,
+  atualizado_por uuid not null references public.profiles (id),
+  criado_em timestamptz not null default now(),
+  atualizado_em timestamptz not null default now()
+);
+
+create table public.doses (
+  medicamento_id uuid not null references public.medicamentos (id) on delete cascade,
+  idoso_id uuid not null references public.profiles (id) on delete cascade,
+  previsto_para timestamptz not null,
+  status public.status_dose not null,
+  adiamentos smallint not null default 0 check (adiamentos between 0 and 3),
+  registrado_em timestamptz not null default now(),
+  primary key (medicamento_id, previsto_para)
+);
+
+create table public.atividades (
+  id bigint generated always as identity primary key,
+  idoso_id uuid not null references public.profiles (id) on delete cascade,
+  autor_id uuid not null references public.profiles (id),
+  tipo text not null,          -- 'remedio_criado', 'remedio_alterado', 'remedio_parado'
+  detalhes jsonb not null,     -- { medicamento_id, nome, campos: ['horarios', ...] }
+  criado_em timestamptz not null default now()
+);
+```
+
+Regras de acesso, todas testadas em pgTAP:
+
+- `medicamentos`: `select`, `insert` e `update` para o idoso dono e para quem tem
+  `tem_vinculo_ativo(idoso_id)`; sem `delete` (parar é `ativo = false`, RN-14).
+  `insert` e `update` exigem `tem_consentimento_saude(idoso_id)` (RN-55), função nova
+  que olha a linha mais recente de `consentimentos` do tipo `dados_saude`. Um trigger
+  `before` força `atualizado_por = auth.uid()` e `atualizado_em = now()`.
+- `doses`: `select` para o idoso e cuidadores ativos; `insert` e `update` só para o
+  idoso, com `idoso_id = auth.uid()` e `previsto_para > now() - interval '12 hours'`
+  (RN-20). O cuidador não marca dose por ele.
+- `atividades`: `select` para o idoso e cuidadores ativos; nenhuma escrita direta. Um
+  trigger `after insert or update` em `medicamentos` grava a atividade quando
+  `auth.uid() <> idoso_id` (RN-14), listando em `campos` as colunas que mudaram.
+- `medicamentos` e `doses` entram na publicação `supabase_realtime`.
+
+#### Épico 2.1: banco e cadastro de remédios
+
+##### Task 2.1.1: migration de remédios, doses e atividades
+
+- **Contexto:** `supabase/migrations/20261210000100_perfis_e_vinculos.sql:77` define
+  `tem_vinculo_ativo`; `consentimentos` está na linha 59 do mesmo arquivo. Os testes
+  seguem o formato de `supabase/tests/01_rls_vinculo_test.sql` (usuários criados em
+  `auth.users`, troca de papel com `set local role authenticated` e
+  `request.jwt.claims`).
+- **Visão de implementação:** o schema acima, numa migration só. Casos que os testes
+  nomeiam: idoso sem consentimento de saúde não insere remédio; idoso que retirou o
+  consentimento (linha mais recente `aceito = false`) não insere nem altera; cuidador
+  ativo insere e altera, e isso gera atividade; cuidador pendente ou encerrado recebe
+  zero linhas e não insere; cuidador não grava dose; idoso não grava dose de 13 horas
+  atrás; `adiamentos = 4` é recusado; `delete` em `medicamentos` não apaga nada;
+  alteração feita pelo próprio idoso não gera atividade; `fim < inicio` é recusado.
+- **Arquivos:** criar `supabase/migrations/20261211000100_remedios.sql` e
+  `supabase/tests/04_remedios_test.sql`; alterar `src/lib/supabase.ts` só se os tipos
+  gerados mudarem de lugar.
+- **Verificação:** `npx supabase db start`, `npx supabase migration up --local`,
+  `npx supabase test db` com todos os testes passando (111 antigos mais os novos);
+  depois `npx supabase stop`. O `db push` na nuvem fica para o fim do épico, com o
+  pedido ao Eduardo.
+- **Pronto quando:** os testes de RLS de `medicamentos`, `doses` e `atividades` passam
+  localmente e cobrem os dez casos listados.
+
+##### Task 2.1.2: remédios do idoso, lista e cadastro passo a passo
+
+- **Contexto:** a tela inicial do idoso é `src/app/(idoso)/inicio.tsx`; os
+  componentes de base são `Tela`, `Cartao`, `Selo`, `Aviso`, `Campo`, `BotaoGrande` e
+  `ConfirmarAcao` em `src/components/`. O consentimento de saúde é gravado por
+  `registrar_consentimento` (`src/features/sessao/conta.ts:80`).
+- **Visão de implementação:** rotas `src/app/(idoso)/remedios/index.tsx` (lista),
+  `novo.tsx` e `[id].tsx` (editar e parar), a 2 níveis do Início (RNF-08). O formulário
+  é um componente só, `src/features/remedios/FormRemedio.tsx`, com um campo por passo
+  (RN-13): nome, dosagem, instruções (pode pular), horários (`SeletorHorario`, até 8),
+  dias (botão "Todos os dias" ligado por padrão, e os 7 dias como botões de ligar),
+  duração ("Uso contínuo" ou "Por quantos dias"), e um resumo final com "Salvar". O
+  estado do formulário fica na memória (RN-44). Validação com `zod` em
+  `src/features/remedios/schema.ts`, espelhando os `check` do banco. Sem consentimento
+  vigente, a tela de remédios mostra um cartão explicando e o botão "Ativar remédios",
+  que leva à tela de consentimento já existente. Parar pede confirmação
+  "Sim, parar este remédio" (RNF-06). Na lista, cada cartão mostra nome, dosagem e
+  horários, e os parados ficam numa seção "Parados" recolhida.
+- **Arquivos:** criar as três rotas, `src/features/remedios/FormRemedio.tsx`,
+  `SeletorHorario.tsx`, `SeletorDias.tsx`, `useRemedios.ts` (lista com Realtime, no
+  mesmo formato de `src/features/vinculo/useVinculos.ts`), `schema.ts`; alterar
+  `src/app/(idoso)/inicio.tsx` (botão "Meus remédios"); testar
+  `src/features/remedios/__tests__/schema.test.ts` e `FormRemedio.test.tsx`.
+- **Verificação:** `npx tsc --noEmit`, `npx expo lint`, `npx jest`; no celular,
+  cadastrar "Losartana, 1 comprimido, 08:00 e 20:00, todos os dias" e conferir a linha
+  com `npx supabase db query --remote --read-only`.
+- **Pronto quando:** o idoso cadastra, edita e para um remédio pelo celular, e o
+  idoso sem consentimento vê o cartão de ativar em vez do formulário.
+
+##### Task 2.1.3: remédios pelo cuidador e aviso de alteração ao idoso
+
+- **Contexto:** a lista de idosos do cuidador é `src/app/(responsavel)/idosos.tsx`.
+- **Visão de implementação:** rota `src/app/(responsavel)/idoso/[id]/remedios.tsx`
+  com a mesma lista, e `novo.tsx` e `[remedio].tsx` reaproveitando `FormRemedio`. O
+  cartão do idoso em `idosos.tsx` passa a abrir essa tela quando o vínculo está ativo.
+  No Início do idoso, um cartão "Novidades" lista as atividades dos últimos 7 dias,
+  até 3, na forma "Ana alterou o horário da Losartana" (`src/features/remedios/
+  textoAtividade.ts`, função pura com teste). Idoso sem consentimento: o cuidador vê
+  "Os remédios estão desligados no celular de Maria" e não cadastra (a policy já
+  recusa).
+- **Arquivos:** criar as três rotas do cuidador, `textoAtividade.ts`,
+  `useAtividades.ts`; alterar `idosos.tsx` e `inicio.tsx`; testar
+  `__tests__/textoAtividade.test.ts`.
+- **Verificação:** os mesmos três comandos; no celular, com as duas contas, o
+  cuidador muda o horário e o idoso vê a novidade sem reabrir o app.
+- **Pronto quando:** a alteração do cuidador aparece no Início do idoso em tempo real.
+
+#### Épico 2.2: lembretes agendados no aparelho
+
+##### Task 2.2.1: planejar e agendar os lembretes
+
+- **Contexto:** o canal `lembretes` é criado em `src/app/(auth)/idoso-notificacoes.tsx:17`
+  e a permissão de alarme exato é pedida em `src/app/(auth)/idoso-alarmes.tsx:16`.
+- **Visão de implementação:** `src/lib/lembretes.ts` com duas partes. A pura,
+  `planejarLembretes(medicamentos, agora)`, devolve a lista de agendamentos: remédio
+  ativo, já começado e sem fim nos próximos 7 dias vira um `WEEKLY` por par (dia,
+  horário); remédio que começa ou termina nos próximos 7 dias vira um `DATE` por dose
+  desse intervalo; remédio parado ou encerrado não gera nada. O `identifier` é
+  `dose:<medicamento_id>:<AAAA-MM-DDTHH:MM>` no `DATE` e
+  `dose:<medicamento_id>:<dia>:<HH:MM>` no `WEEKLY`; o `data` da notificação leva
+  `medicamento_id` e o horário, para a resposta montar `previsto_para`. A parte com
+  efeito, `reagendarLembretes(medicamentos)`, cancela só os agendamentos cujo
+  identificador começa com `dose:` e agenda a lista nova no canal `lembretes`, com
+  `delivery: 'alarmClock'` se `getExactAlarmPermissionsAsync` der `granted`, e com a
+  categoria `dose`. Limite: se a lista passar de 400 agendamentos, agenda só os
+  primeiros 400 por ordem de horário e registra o aviso (o Android limita alarmes por
+  app). Título "Hora do remédio", corpo "Losartana, 1 comprimido. Em jejum."
+- **Arquivos:** criar `src/lib/lembretes.ts` e `src/lib/__tests__/lembretes.test.ts`.
+- **Verificação:** `npx jest src/lib` cobrindo: uso contínuo em 3 dias da semana;
+  remédio que termina daqui a 2 dias; remédio que começa amanhã; remédio parado;
+  virada de meia-noite com horário 23:30; 401 agendamentos.
+- **Pronto quando:** os testes passam e `planejarLembretes` não depende de nada do
+  `expo-notifications` além dos tipos.
+
+##### Task 2.2.2: quando reagendar, e prova no celular
+
+- **Contexto:** `useRemedios` (task 2.1.2) já assina o Realtime de `medicamentos`.
+- **Visão de implementação:** `src/features/remedios/SincronizarLembretes.tsx`,
+  montado no `_layout` do idoso só quando `liberado`, chama `reagendarLembretes` ao
+  montar, a cada evento do Realtime e depois de salvar no formulário (RNF-11). Na mesma
+  montagem grava `profiles.fuso` se o do aparelho
+  (`Intl.DateTimeFormat().resolvedOptions().timeZone`) for diferente; se o Hermes
+  devolver vazio, fica o padrão. Ainda na montagem, sem permissão de alarme exato, o
+  Início mostra o `Aviso` "Os lembretes podem atrasar. Toque para corrigir", que chama
+  `requestExactAlarmPermissionsAsync` (RN-48).
+- **Arquivos:** criar `SincronizarLembretes.tsx`; alterar `src/app/(idoso)/_layout.tsx`
+  e `inicio.tsx`.
+- **Verificação:** no celular, com remédio para daqui a 3 minutos: (1) app fechado à
+  força e modo avião, o lembrete toca no minuto; (2) celular reiniciado sem abrir o
+  app, o lembrete do horário seguinte toca; (3) cuidador muda o horário com o app do
+  idoso aberto, o lembrete toca no horário novo e não no antigo.
+- **Pronto quando:** os três roteiros passam no celular do Eduardo, anotados no plano
+  com a data.
+
+##### Task 2.2.3: responder "Tomei" e "Lembrar em 10 min" sem abrir o app
+
+- **Contexto:** `package.json:4` usa `expo-router/entry` como entrada.
+- **Visão de implementação:** `npx expo install expo-task-manager`. Criar `index.ts`
+  na raiz, que importa `src/lib/tarefaLembrete.ts` e depois `expo-router/entry`, e
+  apontar `main` para ele, porque a tarefa precisa ser definida no escopo de um módulo
+  carregado antes de tudo (exigência do `registerTaskAsync`, no `.d.ts` instalado).
+  A categoria `dose` tem as ações `tomei` e `adiar`, ambas com
+  `opensAppToForeground: false`. A tarefa: `tomei` põe a dose na fila (task 2.3.1) e
+  tenta enviar; `adiar` lê o número de adiamentos daquela dose no `data` da
+  notificação e, se for menor que 3, agenda um `TIME_INTERVAL` de 600 segundos com o
+  mesmo conteúdo e `adiamentos + 1`; no terceiro, a notificação nova não tem o botão
+  de adiar (categoria `dose_final`, RN-18). Nos dois casos, apaga a notificação
+  respondida com `dismissNotificationAsync`.
+  **Plano B**, se o roteiro abaixo falhar no celular: as duas ações passam a
+  `opensAppToForeground: true` e a resposta é tratada por
+  `addNotificationResponseReceivedListener` ao abrir; registrar o desvio no plano.
+- **Arquivos:** criar `index.ts`, `src/lib/tarefaLembrete.ts`; alterar `package.json`
+  e `src/lib/lembretes.ts` (categorias); compilar de novo o APK.
+- **Verificação:** no celular, com o app fechado à força: tocar "Tomei" e conferir a
+  linha em `doses` pela consulta remota; tocar "Lembrar em 10 min" três vezes e
+  conferir que a quarta notificação não tem o botão.
+- **Pronto quando:** os dois roteiros passam com o app fechado.
+
+#### Épico 2.3: registro de doses
+
+##### Task 2.3.1: fila de doses offline
+
+- **Contexto:** `src/lib/persistencia.ts` grava por usuário com `salvarLocal`.
+- **Visão de implementação:** `src/features/doses/fila.ts` com `enfileirar(dose)`,
+  `enviarFila()` e `lerFila()`, guardando em `salvarLocal(uid, 'fila-doses')`. A chave
+  da dose é `(medicamento_id, previsto_para)`: enfileirar a mesma dose duas vezes
+  guarda só a última resposta. `enviarFila` faz `upsert` com `onConflict`
+  `medicamento_id,previsto_para`, um item por vez, e tira da fila o que foi aceito; erro
+  de rede para o envio e mantém o resto; erro de regra (dose de mais de 12 horas, RLS)
+  tira o item e o registra para o Início avisar "Não deu para marcar a Losartana das
+  08:00". Envio ao enfileirar, ao voltar ao primeiro plano e na montagem do
+  `SincronizarLembretes`.
+- **Arquivos:** criar `fila.ts` e `__tests__/fila.test.ts`.
+- **Verificação:** `npx jest` cobrindo: sem rede mantém; volta a rede e envia na
+  ordem; mesma dose duas vezes; erro de regra descarta e avisa.
+- **Pronto quando:** os testes passam e a marcação em modo avião aparece no banco ao
+  desligar o modo avião.
+
+##### Task 2.3.2: doses de hoje e alerta com o app aberto
+
+- **Contexto:** `Notifications.setNotificationHandler` ainda não é chamado no app.
+- **Visão de implementação:** `src/features/doses/dosesDeHoje.ts`, função pura que
+  cruza os remédios com as doses gravadas e com a fila e devolve cada dose do dia com
+  estado `tomada`, `pulada`, `nao_confirmada`, `pendente` (horário passou há menos de
+  60 min), `atrasada` (passou de 60 min, ainda dentro de 12 horas, sem resposta) ou
+  `futura`. O Início do idoso ganha o cartão "Hoje" com essa lista e o botão "Tomei"
+  nas pendentes e atrasadas (RN-20). Com o app aberto, a notificação de dose não
+  aparece como faixa: abre `src/features/doses/AlertaDose.tsx`, um `Modal` em tela
+  cheia com nome, dosagem, instruções e os botões "Tomei" e "Lembrar em 10 min"
+  (RN-16), que chamam as mesmas funções da tarefa da 2.2.3. Se a trava estiver
+  fechada, o alerta espera ela abrir.
+- **Arquivos:** criar `dosesDeHoje.ts`, `AlertaDose.tsx`,
+  `__tests__/dosesDeHoje.test.ts`; alterar `src/app/(idoso)/_layout.tsx` e `inicio.tsx`.
+- **Verificação:** testes de `dosesDeHoje` com os seis estados e a virada de meia-noite;
+  no celular, remédio para daqui a 2 minutos com o app aberto mostra o alerta.
+- **Pronto quando:** a dose marcada no alerta aparece como tomada no cartão "Hoje".
+
+##### Task 2.3.3: doses de hoje no celular do cuidador
+
+- **Visão de implementação:** a tela de remédios do cuidador (task 2.1.3) ganha o
+  cartão "Hoje", com a mesma `dosesDeHoje` e sem botão, assinando o Realtime de
+  `doses` do idoso. O cartão do idoso em `idosos.tsx` mostra um `Selo` com o resumo:
+  "Tudo certo hoje", "1 dose atrasada" ou "1 dose não confirmada".
+- **Arquivos:** alterar `src/app/(responsavel)/idoso/[id]/remedios.tsx` e
+  `idosos.tsx`; criar `src/features/doses/resumoDoDia.ts` com teste.
+- **Verificação:** no celular, "Tomei" na notificação do idoso e a dose muda para
+  tomada no celular do cuidador sem recarregar.
+- **Pronto quando:** o critério de aceite "Tomei na notificação registra a dose e ela
+  aparece como tomada no painel do responsável" passa.
+
+#### Épico 2.4: dose não confirmada
+
+##### Task 2.4.1: job de `nao_confirmada`
+
+- **Visão de implementação:** função `marcar_doses_nao_confirmadas(p_agora timestamptz
+  default now())`, `security definer`, que calcula as doses previstas de cada remédio
+  ativo no fuso do idoso (`profiles.fuso`) com horário entre `p_agora - 3 horas` e
+  `p_agora - 60 minutos`, dentro de `inicio` e `fim`, no dia da semana certo e criadas
+  depois do `criado_em` do remédio, e insere `nao_confirmada` com `on conflict do
+  nothing`. A janela de 3 horas cobre o job que falhou algumas vezes seguidas sem
+  gerar dose velha. Agendada com `pg_cron` a cada 5 minutos
+  (`cron.schedule('nao-confirmadas', '*/5 * * * *', ...)`), na mesma migration, com
+  `create extension if not exists pg_cron`. Dose `nao_confirmada` que o idoso marca
+  depois, dentro de 12 horas, vira `tomada` (o `upsert` da fila sobrescreve).
+- **Arquivos:** criar `supabase/migrations/20261211000200_doses_nao_confirmadas.sql` e
+  `supabase/tests/05_nao_confirmadas_test.sql`.
+- **Verificação:** `npx supabase test db` com `p_agora` fixo cobrindo: dose de 61 min
+  sem resposta vira `nao_confirmada`; dose de 59 min não; dose já tomada fica tomada;
+  dia da semana fora da lista; remédio criado depois do horário; idoso em
+  `America/Manaus`; rodar duas vezes não duplica. Na nuvem, conferir
+  `select * from cron.job` depois do `db push`.
+- **Pronto quando:** os testes passam e o job aparece agendado na nuvem.
+
+#### Épico 2.5: push (aviso ao cuidador e segunda via)
+
+O push precisa de duas coisas que só o Eduardo faz: um projeto no Firebase (para o
+FCM e o `google-services.json`) e uma conta Expo com o projeto ligado ao EAS (o token de
+push do Expo exige o `projectId`). O app já é compilado nativamente, então o Expo Go
+não é mais uma limitação.
+
+##### Task 2.5.1: spike do push no celular
+
+- **Visão de implementação:** com as credenciais prontas, pegar o token com
+  `getExpoPushTokenAsync` numa tela de amostra e mandar um push de teste pela API de
+  push do Expo. Duas perguntas a responder, com a resposta anotada no plano: (1) o push
+  chega com o app fechado; (2) um push e uma notificação local da mesma dose aparecem
+  como uma só no Android. Regra de decisão: se (2) não se confirmar, a segunda via da
+  RN-49 só é enviada ao aparelho cuja agenda está desatualizada (o app grava em
+  `push_tokens.agenda_em` quando reagendou pela última vez, e o servidor só manda a
+  segunda via se o remédio foi alterado depois disso).
+- **Pronto quando:** as duas respostas estão escritas no plano.
+
+##### Task 2.5.2: tokens, aviso ao cuidador e segunda via
+
+- **Visão de implementação:** tabela `push_tokens (usuario_id, token, atualizado_em,
+  agenda_em)`, com o token gravado ao entrar e ao abrir o app e apagado ao tirar a
+  conta do celular. Edge Function `enviar-avisos`, chamada pelo `pg_cron` a cada minuto
+  com a chave de serviço, que envia (a) a cada cuidador ativo "Maria não confirmou a
+  Losartana das 08:00." para as doses que viraram `nao_confirmada` desde a última
+  execução (RN-19), marcadas com `avisado_em` para não repetir, e (b) a segunda via
+  conforme a decisão da 2.5.1. Antes de ligar o cron por minuto, medir o custo em
+  invocações no plano gratuito do Supabase e anotar no plano.
+- **Pronto quando:** o critério "Dose sem resposta em 60 min gera push no celular do
+  responsável" passa no celular.
 
 ### Fase 3: contas a pagar (épico)
 
@@ -657,7 +953,22 @@ projeto Supabase e da lista de prestadores (RN-58, RN-59).
 
 ## Desvios
 
-Vazio até a fase 1 fechar.
+Da fase 1, só o que afeta as fases seguintes:
+
+- **Rascunho e volta à última tela saíram** (épico 1.5, RN-43 a RN-45). Fica salvo
+  só o login; o formulário vive na memória e sobrevive ao segundo plano. Os
+  formulários das fases 2 a 5 não usam rascunho em disco. `src/lib/persistencia.ts`
+  ficou só como cópia local de dados do servidor (`lerLocal`, `salvarLocal`).
+- **PIN de entrada no banco** (`pins_entrada`, RN-62 a RN-66). Trocar o PIN ainda não
+  existe e entra no épico 6.3, com a recuperação de senha.
+- **Número de vínculo fixo por idoso**, sem validade. Aumenta o tempo de quem tenta
+  adivinhar números com várias contas; a pendência de segurança da fase 1 continua
+  valendo antes de publicar.
+- **O cuidador vê só a saúde.** Contas a pagar são privadas do idoso: a fase 3 não
+  tem policy para o cuidador, e a fase 5 não mostra faturas no painel dele.
+- **TanStack Query não foi instalado.** A fase 2 usa uma fila própria de doses.
+- **O app é compilado nativamente desde a fase 1** (APK de release com Gradle), então
+  o épico 2.5 não depende de trocar o Expo Go por development build.
 
 ## Riscos conhecidos
 
@@ -671,8 +982,6 @@ Vazio até a fase 1 fechar.
 | E-mail padrão do Supabase com limite baixo de envios, pensado para teste | Erro de limite ao cadastrar vários usuários no mesmo dia | Configurar um provedor de SMTP próprio antes do teste com usuários reais (conferir os limites atuais na documentação) |
 | Texto legal incompleto ou errado | Revisão jurídica aponta lacuna | Os textos são rascunho até a revisão; não publicar antes dela (épico 6.4) |
 | Permissão de alarme exato negada no Android 14 ou superior | Lembrete atrasa minutos em relação ao horário | Tela guiada no cadastro (RN-48); o push de segunda via cobre o atraso |
-| Rascunho no `AsyncStorage` sem criptografia | Dado sensível aparece num backup ou num celular com root | Nada sensível entra: senha excluída por regra e testada; revisar a cada novo formulário |
-| Retomada abre uma tela que já não faz sentido (conta trocada, vínculo encerrado) | Tela vazia ou erro ao reabrir | `decidirRotaInicial` descarta rota do grupo errado; telas tratam recurso inexistente com volta ao Início |
 | Força bruta de PIN com várias contas de responsável | Muitas linhas em `tentativas_pin` de contas novas | Limite global por IP numa Edge Function antes do RPC, se aparecer |
 | Conteúdo de dúvidas e guias de pagamento desatualizar | Usuário relata passo que não existe mais | Data de revisão em cada artigo e revisão semestral |
 | Realtime do plano gratuito do Supabase não aguentar | Erros de conexão no chat | Medir antes; o MVP tem volume baixo |

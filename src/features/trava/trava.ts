@@ -40,8 +40,6 @@ export async function criarPin(usuarioId: string, pin: string) {
   await salvar(usuarioId, { sal, hash, erros: 0, bloqueadoAte: null });
 }
 
-export const apagarPin = (usuarioId: string) => SecureStore.deleteItemAsync(chavePin(usuarioId));
-
 /** Instante em que o bloqueio acaba, ou `null` se não há bloqueio valendo. */
 export async function bloqueadoAte(usuarioId: string, agora = Date.now()): Promise<number | null> {
   const ate = (await lerTrava(usuarioId))?.bloqueadoAte ?? null;
