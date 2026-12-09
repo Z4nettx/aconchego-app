@@ -1,7 +1,7 @@
 # Plano: MVP do Aconchego
 
 Data: 2026-12-09
-Estado: fase 1 em andamento (tasks 1.1.1, 1.1.2, 1.2.1, 1.2.2, 1.3.1 e 1.5.1 concluídas; spec e plano revistos em 2026-12-09)
+Estado: fase 1 em andamento (tasks 1.1.1, 1.1.2, 1.2.1, 1.2.2, 1.3.1, 1.5.1 e 1.5.2 concluídas; spec e plano revistos em 2026-12-09)
 
 As regras de negócio vivem em [spec.md](spec.md) e são citadas aqui pelo código
 (RN-xx, RNF-xx), sem repetir o texto.
@@ -485,7 +485,7 @@ seguintes depende dela, e retrofitar rascunho em tela pronta custa mais que nasc
   - A cópia local do perfil passou a usar `@aconchego/<usuarioId>/perfil`, para o "Sair" apagá-la junto (RN-46).
   - O campo de teste da tela de amostra se chama "Teste de rascunho" (abre por Boas-vindas > Ver componentes).
 
-##### Task 1.5.2: retomar a última tela
+##### Task 1.5.2: retomar a última tela (concluída, conferida no aparelho em 2026-12-09)
 
 - **Contexto:** `src/app/_layout.tsx` já envolve o app no `TamanhoFonteProvider`. O
   redirecionamento por sessão e papel é feito na task 1.3.1 no mesmo arquivo. No teste
@@ -514,6 +514,15 @@ seguintes depende dela, e retrofitar rascunho em tela pronta custa mais que nasc
   fechar o Expo Go à força, reabrir e cair na amostra com o botão voltar levando ao
   Início.
 - **Pronto quando:** testes verdes e o roteiro no celular passa.
+- **Desvios (2026-12-09):**
+  - `/amostra` volta em build de desenvolvimento (o roteiro do celular precisa dela) e nunca em produção.
+  - `decidirRotaInicial(rotaSalva, grupo, desenvolvimento)` recebe o grupo e não o papel, para retomar também o cadastro antes do login (RN-53).
+  - Não há `router.replace`: o redirecionamento da rota "/" já deixa a tela inicial na base, e a retomada só faz o `push`.
+
+**Como o app roda no aparelho (decisão de 2026-12-09):** igual ao ZanettiHub, com `expo prebuild`,
+APK de release pelo Gradle e `adb install`, sem Expo Go (comandos no README). Identificador
+`com.zanetti.aconchego`. A saída web `server` do template saiu do `app.json`, porque quebrava o
+empacotamento do release. Isso antecipa o identificador que a fase 2 pedia.
 
 ### Fase 2: remédios e lembretes (épico)
 
