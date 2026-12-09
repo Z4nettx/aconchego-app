@@ -1,23 +1,16 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+
+import { BotaoGrande } from '@/components/BotaoGrande';
+import { Tela } from '@/components/Tela';
+import { Texto } from '@/components/Texto';
 
 // Tela provisória: substituída pelo redirecionamento de sessão na task 1.3.1.
+// O botão para a amostra de componentes também sai nessa task.
 export default function Inicio() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>Aconchego</Text>
-    </View>
+    <Tela titulo="Aconchego">
+      <Texto>Bem-vindo. Esta tela ainda é provisória.</Texto>
+      <BotaoGrande label="Ver componentes" onPress={() => router.push('/amostra')} />
+    </Tela>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-  },
-  titulo: {
-    fontSize: 28,
-    color: '#1A1A1A',
-  },
-});

@@ -1,7 +1,7 @@
 # Plano: MVP do Aconchego
 
 Data: 2026-12-09
-Estado: fase 1 em andamento (task 1.1.1 concluída)
+Estado: fase 1 em andamento (tasks 1.1.1 e 1.1.2 concluídas)
 
 As regras de negócio vivem em [spec.md](spec.md) e são citadas aqui pelo código
 (RN-xx, RNF-xx), sem repetir o texto.
@@ -46,7 +46,7 @@ carga.
 
 | Decisão | Porquê |
 |---|---|
-| Expo (managed) com TypeScript e Expo Router | Roteamento por arquivo, parecido com o que ele conhece de rotas do Laravel e do Vue Router; build sem Android Studio via EAS |
+| Expo (managed) com TypeScript e Expo Router | Roteamento por arquivo, parecido com o que ele conhece de rotas do Laravel e do Vue Router; build sem Android Studio via EAS. TypeScript mantido (difere do ZanettiHub, que é `.js`) para ligar o app ao schema com `supabase gen types typescript` |
 | Supabase (Postgres, Auth, Realtime, Storage, Edge Functions) | SQL que ele domina, RLS resolve "responsável só vê idoso vinculado" no banco, Realtime cobre chat sem servidor próprio |
 | Idoso com `signInAnonymously`, responsável com e-mail e senha | Zero atrito para o idoso (RN-02); o id do usuário anônimo se mantém ao ligar um e-mail depois com `updateUser({ email })` |
 | Papel em `profiles.papel`, não no JWT | Evita depender de refresh de token e de custom claims; as policies consultam a tabela |
@@ -210,8 +210,8 @@ containers) e um projeto criado no painel do Supabase para o ambiente remoto.
   multiplicador total é limitado a 2.4; texto longo em botão quebra linha em vez de
   cortar com reticências.
 - **Arquivos:**
-  - criar: `src/theme/tokens.ts`, `src/components/Tela.tsx`, `src/components/Texto.tsx`, `src/components/BotaoGrande.tsx`, `src/components/ConfirmarAcao.tsx`, `src/features/preferencias/TamanhoFonteContext.tsx`
-  - testar: `src/components/__tests__/BotaoGrande.test.tsx`, `src/theme/__tests__/contraste.test.ts`
+  - criar: `src/theme/tokens.ts`, `src/components/Tela.tsx`, `src/components/Texto.tsx`, `src/components/BotaoGrande.tsx`, `src/components/ConfirmarAcao.tsx`, `src/features/preferencias/TamanhoFonteContext.tsx`, `src/features/preferencias/tamanhoFonte.ts` (níveis e regra do teto 2.4, sem React), `src/theme/contraste.ts`, `jest.setup.ts` (mock do AsyncStorage), `src/app/amostra.tsx` (tela de desenvolvimento, sai antes da publicação)
+  - testar: `src/components/__tests__/BotaoGrande.test.tsx`, `src/components/__tests__/ConfirmarAcao.test.tsx`, `src/features/preferencias/__tests__/tamanhoFonte.test.tsx`, `src/theme/__tests__/contraste.test.ts`
 - **Verificação:** `npm test` com teste que calcula a razão de contraste de cada
   par texto/fundo dos tokens e falha abaixo de 7, e teste de que `BotaoGrande` sem
   `label` não compila (tipo obrigatório).

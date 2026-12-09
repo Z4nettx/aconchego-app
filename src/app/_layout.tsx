@@ -1,5 +1,11 @@
 import { Stack } from 'expo-router';
 
+import { TamanhoFonteProvider } from '@/features/preferencias/TamanhoFonteContext';
+
 export default function RootLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <TamanhoFonteProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </TamanhoFonteProvider>
+  );
 }
