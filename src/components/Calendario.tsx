@@ -48,7 +48,14 @@ export function Calendario({
     <Cartao style={styles.cartao}>
       <View style={styles.cabecalho}>
         <BotaoIcone Icone={ChevronLeft} rotulo="Mês anterior" onPress={() => aoMudarMes(mudarMes(mes, -1))} />
-        <Texto variante="destaque" accessibilityRole="header" style={styles.mes}>
+        <Texto
+          variante="destaque"
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          style={styles.mes}
+        >
           {tituloDoMes(mes)}
         </Texto>
         <BotaoIcone Icone={ChevronRight} rotulo="Próximo mês" onPress={() => aoMudarMes(mudarMes(mes, 1))} />

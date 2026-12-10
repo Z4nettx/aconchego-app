@@ -71,7 +71,7 @@ registra.
 
 ### 4.12 Organização do app do idoso (revisão de 2026-12-09)
 
-- **RN-67** O Início do idoso tem a saudação e quatro cartões numa grade de 2 por 2, cada um com ícone e cor própria: **Remédios** (verde), **Contas e Faturas** (azul), **Responsável** (rosa) e **Dúvidas sobre tecnologia** (âmbar). Enquanto as dúvidas não existem, o cartão mostra "Em breve" e não abre. Configurações é um ícone de engrenagem no canto superior direito, com o nome "Configurações" para o leitor de tela.
+- **RN-67** O Início do idoso tem a saudação e quatro cartões numa grade de 2 por 2, cada um com ícone e cor própria: **Remédios** (verde), **Contas e Faturas** (azul), **Cuidador** (rosa) e **Dúvidas sobre tecnologia** (âmbar). Enquanto as dúvidas não existem, o cartão mostra "Em breve" e não abre. Configurações é um ícone de engrenagem no canto superior direito, com o nome "Configurações" para o leitor de tela.
 - **RN-68** Remédios e Contas e Faturas têm partes internas. Os nomes das partes ficam lado a lado num trilho, como títulos de seção (não como botões), com ícone; uma pílula na cor do módulo marca a parte atual e desliza junto com o dedo, como no ZanettiHub. A pessoa troca tocando no título ou arrastando a tela para o lado.
 - **RN-69** Remédios > **Visão geral** mostra o dia de hoje por extenso ("Hoje é quarta-feira, 9 de dezembro"), os remédios de hoje com os horários em ordem e o botão "Adicionar remédio". Tocar num remédio abre a edição, onde também se para o remédio.
 - **RN-70** Remédios > **Calendário** mostra o mês com marcações nos dias de consulta, de início e de fim de remédio, com legenda escrita. Acima do calendário ficam "Adicionar consulta" e as **Consultas de hoje** ("Nenhuma consulta marcada para hoje" quando não há; senão um cartão curto por consulta, que abre uma janela com com quem, dia, horário, local e quanto falta). Tocar num dia mostra o **resumo do dia**: quantas consultas e quantos remédios, cada consulta e cada remédio com o horário de tomar. Há botões para o mês anterior e o próximo. No calendário de pagamentos, "A pagar" é amarelo com contorno escuro.
@@ -79,7 +79,9 @@ registra.
 - **RN-72** Contas e Faturas > **Visão geral** mostra no topo as **urgentes** (vencidas, e as que vencem em até 5 dias) e abaixo as demais contas a pagar, que podem ser ordenadas por urgência (data de vencimento) ou por categoria. Abaixo da lista fica o **Calendário de pagamentos**, com os dias de vencimento marcados e legenda (Vencida, A pagar, Paga); o botão "Calendário de pagamentos", no topo, só rola a tela até ele. As pagas do mês aparecem por último, recolhidas.
 - **RN-73** As categorias de conta são: Luz, Água, Gás, Telefone e internet, Cartão de crédito, Mercado, Moradia (aluguel, condomínio, IPTU), Saúde e Outros.
 - **RN-74** Contas e Faturas > **Como pagar** explica em passos curtos e numerados: achar a conta (no papel, no e-mail ou no aplicativo da empresa), pegar o boleto ou o código Pix no site ou aplicativo da empresa, copiar o código, abrir o aplicativo do banco, escolher Pix ou "Pagar boleto", colar o código e conferir nome e valor antes de confirmar. Termina com o aviso da RN-26.
-- **RN-75** O cartão **Responsável** mostra o número fixo para o cuidador (RN-05), quem acompanha o idoso e o botão para encerrar cada acompanhamento (RN-12, RN-56).
+- **RN-75** O módulo **Cuidador** (antes "Responsável") tem as partes deslizáveis **Conversas** e **Vínculos**. Em Conversas, o idoso escolhe com qual cuidador ativo conversar (com o número de mensagens novas) e, no canto superior direito, tem o botão **Alerta para todos** (RN-77). Em Vínculos, vê o seu número fixo de vínculo num destaque (RN-05) e uma grade com cada cuidador ativo, com o botão de encerrar (RN-12, RN-56).
+- **RN-77** **Alerta para todos** abre uma janela com frases prontas ("Preciso de ajuda agora", "Estou passando mal", "Me liga, por favor", "Caí, mas estou bem", "Estou bem, não se preocupe") e um campo opcional. Escolher a frase não envia: o envio é o segundo toque. A mensagem entra na conversa de cada cuidador ativo, marcada como alerta. Depois do envio, a janela lembra de ligar para o 192 em emergência.
+- **RN-78** Tocar num remédio abre uma janela com tudo sobre ele (dose, horários, dias, período, cuidado e situação) e os botões **Parar este remédio** (com confirmação) ou **Voltar a tomar**, e Alterar.
 - **RN-76** Formulários de cadastro (remédio, consulta, conta) mostram todos os campos numa tela só. A tela sobe junto com o teclado para o campo em uso ficar visível, e o botão "Próximo" do teclado leva ao campo seguinte; no último, o teclado mostra "Concluir".
 
 ### 4.5 Dúvidas frequentes
@@ -94,7 +96,7 @@ registra.
 
 - **RN-33** A supervisão do cuidador é **só de saúde**. Para cada idoso vinculado, ele vê as doses de hoje com estado, a adesão aos remédios nos últimos 7 e 30 dias (doses tomadas / doses previstas), as dúvidas mais abertas e o histórico de atividades de saúde. Faturas nunca aparecem para o cuidador.
 - **RN-34** O histórico registra: dose tomada, pulada ou não confirmada; remédio criado, alterado ou desativado; dúvida aberta; vínculo criado ou encerrado. Atividades de fatura ficam só para o idoso. Atividades não podem ser editadas nem apagadas por ninguém pelo app.
-- **RN-35** Cada vínculo ativo tem uma conversa com mensagens de texto e de áudio. Áudio tem no máximo 2 minutos.
+- **RN-35** Cada vínculo ativo tem uma conversa com mensagens de texto e de áudio. Áudio tem no máximo 2 minutos. O texto já existe (2026-12-09): mensagem não se edita nem se apaga, quem recebe marca como lida ao abrir, e o cuidador perde a conversa quando o vínculo é encerrado. Áudio e push ficam para a fase 5.
 - **RN-36** O idoso grava áudio segurando um botão grande e solta para enviar, com opção de cancelar.
 - **RN-37** Mensagem nova gera notificação push para o destinatário.
 - **RN-38** O responsável só vê dados de idosos com vínculo `ativo`. Vínculo `pendente` não dá acesso a nada além do nome do idoso.
@@ -167,10 +169,10 @@ registra.
 | Boas-vindas | Escolha "Sou eu quem vai usar" (idoso) ou "Vou cuidar de alguém" (responsável). |
 | Cadastro | Um campo por passo: nome, e-mail (com "Este e-mail está certo?"), senha (com **Mostrar senha**), código recebido por e-mail, Termos e Política, consentimento de dados de saúde. Depois, a permissão de notificação e a de alarmes explicadas antes do pedido do sistema. |
 | Entrar | E-mail e senha, link "Esqueci minha senha". Para quem já tem conta (celular novo, por exemplo). |
-| Início | Saudação e os cartões Remédios, Contas e Faturas, Responsável, Dúvidas sobre tecnologia ("Em breve") em grade 2x2; engrenagem de Configurações no canto superior direito (RN-67). |
+| Início | Saudação e os cartões Remédios, Contas e Faturas, Cuidador, Dúvidas sobre tecnologia ("Em breve") em grade 2x2; engrenagem de Configurações no canto superior direito (RN-67). |
 | Remédios | Abas Visão geral (hoje, lista do dia, adicionar remédio) e Calendário (consultas, início e fim de remédio, adicionar consulta) (RN-68 a RN-71). |
 | Contas e Faturas | Abas Visão geral (urgentes, demais contas com ordenação, calendário de pagamentos) e Como pagar (RN-72 a RN-74); detalhe com "Copiar código" e "Marcar como paga". |
-| Responsável | Número para o cuidador, quem acompanha, encerrar acompanhamento (RN-75). |
+| Cuidador | Abas Conversas (lista de cuidadores, Alerta para todos) e Vínculos (número e grade de cuidadores) (RN-75, RN-77). |
 | Dúvidas | Temas em cartões grandes, busca, leitura em voz alta. |
 | Conversa | Mensagens, botão de áudio segurar-para-gravar, campo de texto. |
 | Configurações | Aberta pela engrenagem do Início. Diminuir e aumentar letra (com exemplo), digital, permissão de alarmes, Meus dados, sair, excluir conta. |
@@ -189,7 +191,7 @@ registra.
 
 ### Acessibilidade (prioridade máxima)
 
-- **RNF-01** Fonte Poppins, embutida no app. Hierarquia por peso: título 800, destaque 700, texto pequeno 500, corpo 400. Texto de corpo com 18pt no tamanho padrão e títulos com 26pt, medidas que deixam os cartões folgados numa tela de 375pt. Em Configurações, os botões **Diminuir letra** e **Aumentar letra** mudam o tamanho em 6 degraus, de 90% a 150% do padrão (de 16pt a 27pt no corpo). O app respeita também a escala de fonte do sistema, com teto para o layout não quebrar.
+- **RNF-01** Fonte Poppins, embutida no app. Títulos de tela, de módulo, de seção e de aba ficam numa linha só: no tamanho 100% cabem inteiros, e em tamanhos maiores encolhem até 60% a 75% antes de cortar. Hierarquia por peso: título 800, destaque 700, texto pequeno 500, corpo 400. Texto de corpo com 18pt no tamanho padrão e títulos com 26pt, medidas que deixam os cartões folgados numa tela de 375pt. Em Configurações, os botões **Diminuir letra** e **Aumentar letra** mudam o tamanho em 6 degraus, de 90% a 150% do padrão (de 16pt a 27pt no corpo). O app respeita também a escala de fonte do sistema, com teto para o layout não quebrar.
 - **RNF-02** Alvos de toque com no mínimo 56 × 56 pt, acima do mínimo de 44pt, porque o público tem tremor e precisão menor.
 - **RNF-03** Contraste mínimo 7:1 em texto (WCAG AAA). Dentro de cada módulo, botões, campos, escolhas, calendário, selos e abas usam a cor do módulo. Cor nunca é a única forma de informação: estado sempre tem texto ("Tomado", "Atrasado").
 - **RNF-04** Nenhuma ação depende só de gesto escondido. Arrastar para o lado entre as partes de um módulo é atalho: sempre há abas com o nome de cada parte (RN-68). A exceção é gravar áudio, que tem instrução visível.

@@ -38,6 +38,7 @@ import {
   type Medicamento,
 } from '@/features/remedios/agenda';
 import { ModalConsulta } from '@/features/remedios/ModalConsulta';
+import { ModalRemedio } from '@/features/remedios/ModalRemedio';
 import { excluirRemedio } from '@/features/remedios/salvar';
 import { useSaude } from '@/features/remedios/useSaude';
 import { useSessao } from '@/features/sessao/SessaoProvider';
@@ -60,6 +61,7 @@ export default function Remedios() {
   const [dia, setDia] = useState(hoje);
   const [excluindo, setExcluindo] = useState<Medicamento | null>(null);
   const [aberta, setAberta] = useState<Consulta | null>(null);
+  const [detalhe, setDetalhe] = useState<Medicamento | null>(null);
   const [erroAcao, setErroAcao] = useState<string | null>(null);
 
   const excluir = async () => {
@@ -108,7 +110,12 @@ export default function Remedios() {
       {desligado}
       <Aviso texto={erroAcao} />
       {dados?.consentido ? (
-        <VisaoGeral medicamentos={dados.medicamentos} hoje={hoje} aoExcluir={setExcluindo} />
+        <VisaoGeral
+          medicamentos={dados.medicamentos}
+          hoje={hoje}
+          aoExcluir={setExcluindo}
+          aoAbrir={setDetalhe}
+        />
       ) : null}
     </>
   );
@@ -166,6 +173,16 @@ export default function Remedios() {
         onConfirmar={() => void excluir()}
         onCancelar={() => setExcluindo(null)}
       />
+      <ModalRemedio
+        remedio={detalhe}
+        hoje={hoje}
+        aoFechar={() => setDetalhe(null)}
+        aoMudar={() => void recarregar()}
+        aoAlterar={(m) => {
+          setDetalhe(null);
+          alterarRemedio(m);
+        }}
+      />
       <ModalConsulta
         consulta={aberta}
         hoje={hoje}
@@ -195,9 +212,14 @@ function Acoes({ m, aoExcluir }: { m: Medicamento; aoExcluir: (m: Medicamento) =
   );
 }
 
-type PropsVisao = { medicamentos: Medicamento[]; hoje: string; aoExcluir: (m: Medicamento) => void };
+type PropsVisao = {
+  medicamentos: Medicamento[];
+  hoje: string;
+  aoExcluir: (m: Medicamento) => void;
+  aoAbrir: (m: Medicamento) => void;
+};
 
-function VisaoGeral({ medicamentos, hoje, aoExcluir }: PropsVisao) {
+function VisaoGeral({ medicamentos, hoje, aoExcluir, aoAbrir }: PropsVisao) {
   const doses = dosesDoDia(medicamentos, hoje);
   const ativos = medicamentos.filter((m) => m.ativo);
   const parados = medicamentos.filter((m) => !m.ativo);
@@ -214,10 +236,11 @@ function VisaoGeral({ medicamentos, hoje, aoExcluir }: PropsVisao) {
         const Icone = m.tipo ? ICONE_TIPO[m.tipo] : Pill;
         return (
           <Cartao key={`${m.id}-${hora}`}>
-            <View
-              style={styles.linha}
-              accessible
-              accessibilityLabel={`${hora}, ${m.nome}${dose ? `, ${dose}` : ''}${m.instrucoes ? `, ${m.instrucoes}` : ''}`}
+            <Pressable
+              style={({ pressed }) => [styles.linha, pressed && styles.apertado]}
+              accessibilityRole="button"
+              accessibilityLabel={`${hora}, ${m.nome}${dose ? `, ${dose}` : ''}${m.instrucoes ? `, ${m.instrucoes}` : ''}. Toque para ver os detalhes.`}
+              onPress={() => aoAbrir(m)}
             >
               <IconeRedondo Icone={Icone} cor={COR} fundo={FUNDO} />
               <View style={styles.flex}>
@@ -234,7 +257,7 @@ function VisaoGeral({ medicamentos, hoje, aoExcluir }: PropsVisao) {
                   {hora}
                 </Texto>
               </View>
-            </View>
+            </Pressable>
             <Acoes m={m} aoExcluir={aoExcluir} />
           </Cartao>
         );
@@ -243,10 +266,11 @@ function VisaoGeral({ medicamentos, hoje, aoExcluir }: PropsVisao) {
       {ativos.length ? <TituloSecao titulo="Todos os seus remédios" /> : null}
       {ativos.map((m) => (
         <Cartao key={m.id}>
-          <View
-            accessible
-            accessibilityLabel={`${m.nome}, ${textoDose(m)}, ${textoDosDias(m.dias_semana)}, ${m.horarios.map(horaCurta).join(', ')}`}
-            style={styles.bloco}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${m.nome}, ${textoDose(m)}, ${textoDosDias(m.dias_semana)}, ${m.horarios.map(horaCurta).join(', ')}. Toque para ver os detalhes.`}
+            onPress={() => aoAbrir(m)}
+            style={({ pressed }) => [styles.bloco, pressed && styles.apertado]}
           >
             <Texto variante="destaque">{m.nome}</Texto>
             <Texto suave>
@@ -257,7 +281,7 @@ function VisaoGeral({ medicamentos, hoje, aoExcluir }: PropsVisao) {
             </Texto>
             {m.inicio > hoje ? <Selo texto={`Começa em ${curta(m.inicio)}`} /> : null}
             {m.fim && m.fim < hoje ? <Selo texto="Já terminou" /> : null}
-          </View>
+          </Pressable>
           <Acoes m={m} aoExcluir={aoExcluir} />
         </Cartao>
       ))}
@@ -267,9 +291,17 @@ function VisaoGeral({ medicamentos, hoje, aoExcluir }: PropsVisao) {
           <TituloSecao titulo="Remédios parados" />
           {parados.map((m) => (
             <Cartao key={m.id}>
-              <Texto variante="destaque" suave>
-                {m.nome}
-              </Texto>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${m.nome}, parado. Toque para ver os detalhes.`}
+                onPress={() => aoAbrir(m)}
+                style={({ pressed }) => [styles.bloco, pressed && styles.apertado]}
+              >
+                <Texto variante="destaque" suave>
+                  {m.nome}
+                </Texto>
+                <Selo texto="Parado" />
+              </Pressable>
               <Acoes m={m} aoExcluir={aoExcluir} />
             </Cartao>
           ))}
@@ -402,6 +434,7 @@ const styles = StyleSheet.create({
   linha: { flexDirection: 'row', gap: espaco.medio, alignItems: 'center' },
   flex: { flex: 1, gap: 2 },
   bloco: { gap: espaco.pequeno },
+  apertado: { opacity: 0.7 },
   hora: { paddingHorizontal: espaco.pequeno + 2, paddingVertical: 4, borderRadius: 12, backgroundColor: FUNDO },
   acoes: {
     flexDirection: 'row',

@@ -30,7 +30,7 @@ export const cores = {
 export const modulos = {
   remedios: { cor: '#22573F', fundo: '#E3F1E9' },
   contas: { cor: '#174F6E', fundo: '#E2EEF6' },
-  responsavel: { cor: '#7A2640', fundo: '#F8E5EB' },
+  cuidador: { cor: '#7A2640', fundo: '#F8E5EB' },
   duvidas: { cor: '#6A4700', fundo: '#FBF0D4' },
 } as const;
 

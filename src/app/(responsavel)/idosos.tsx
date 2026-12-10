@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { MessageCircle } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 
 import { Aviso } from '@/components/Aviso';
@@ -7,15 +8,18 @@ import { Cartao } from '@/components/Cartao';
 import { Selo } from '@/components/Selo';
 import { Tela } from '@/components/Tela';
 import { Texto } from '@/components/Texto';
+import { useNaoLidas } from '@/features/conversa/useNaoLidas';
 import { useSessao } from '@/features/sessao/SessaoProvider';
 import { atualizarMemoria, dispensarAviso, type Item } from '@/features/vinculo/recusados';
 import { useVinculos } from '@/features/vinculo/useVinculos';
+import { cores } from '@/theme/tokens';
 
 export default function Idosos() {
   const { sessao, perfil } = useSessao();
   const usuarioId = sessao?.user.id ?? null;
   const { vinculos, erro } = useVinculos(usuarioId, 'responsavel');
   const [recusados, setRecusados] = useState<Item[]>([]);
+  const naoLidas = useNaoLidas(usuarioId);
   const primeiroNome = perfil?.nome.trim().split(/\s+/)[0];
 
   useEffect(() => {
@@ -59,7 +63,20 @@ export default function Idosos() {
               <Texto suave>{vinculo.nome} precisa tocar em &quot;Sim&quot; no celular dela.</Texto>
             </>
           ) : (
-            <Selo texto="Acompanhando a saúde" tom="sucesso" />
+            <>
+              <Selo texto="Acompanhando a saúde" tom="sucesso" />
+              <BotaoGrande
+                label={
+                  naoLidas[vinculo.id]
+                    ? `Conversar (${naoLidas[vinculo.id]} ${naoLidas[vinculo.id] === 1 ? 'nova' : 'novas'})`
+                    : 'Conversar'
+                }
+                icone={<MessageCircle size={22} color={cores.textoSobrePrimaria} />}
+                onPress={() =>
+                  router.push({ pathname: '/conversa/[id]', params: { id: vinculo.id, nome: vinculo.nome } })
+                }
+              />
+            </>
           )}
         </Cartao>
       ))}

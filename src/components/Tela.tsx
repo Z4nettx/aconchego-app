@@ -37,7 +37,13 @@ export function Tela({ titulo, subtitulo, aoVoltar, direita, children }: Props) 
               {aoVoltar ? <BotaoIcone Icone={ArrowLeft} rotulo="Voltar" onPress={aoVoltar} /> : null}
               <View style={styles.titulos}>
                 {titulo ? (
-                  <Texto variante="titulo" accessibilityRole="header">
+                  <Texto
+                    variante="titulo"
+                    accessibilityRole="header"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.6}
+                  >
                     {titulo}
                   </Texto>
                 ) : null}

@@ -31,6 +31,8 @@ type Props = {
   cor?: string;
   paginas: Pagina[];
   aoVoltar: () => void;
+  /** Ação no canto superior direito (ex.: Alerta para todos). */
+  direita?: ReactNode;
 };
 
 const MARGEM = espaco.grande;
@@ -41,7 +43,7 @@ const FOLGA = 4;
  * partes são títulos num trilho, e uma pílula na cor do módulo marca a atual e desliza
  * junto com o dedo (acompanha a rolagem horizontal pelo driver nativo).
  */
-export function TelaComAbas({ titulo, cor: corPropria, paginas, aoVoltar }: Props) {
+export function TelaComAbas({ titulo, cor: corPropria, paginas, aoVoltar, direita }: Props) {
   const doModulo = useCorDoModulo().cor;
   const cor = corPropria ?? doModulo;
   const { width } = useWindowDimensions();
@@ -66,9 +68,17 @@ export function TelaComAbas({ titulo, cor: corPropria, paginas, aoVoltar }: Prop
     <SafeAreaView style={styles.area} edges={['top', 'left', 'right']}>
       <View style={styles.cabecalho}>
         <BotaoIcone Icone={ArrowLeft} rotulo="Voltar" onPress={aoVoltar} />
-        <Texto variante="titulo" accessibilityRole="header" style={styles.titulo}>
+        <Texto
+          variante="titulo"
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          style={styles.titulo}
+        >
           {titulo}
         </Texto>
+        {direita}
       </View>
 
       <View style={styles.trilho} accessibilityRole="tablist">
@@ -93,7 +103,13 @@ export function TelaComAbas({ titulo, cor: corPropria, paginas, aoVoltar }: Prop
               style={styles.aba}
             >
               {pagina.Icone ? <pagina.Icone size={20} color={corTexto} strokeWidth={2.3} /> : null}
-              <Texto variante="pequeno" style={[styles.textoAba, { color: corTexto }]} numberOfLines={1}>
+              <Texto
+                variante="pequeno"
+                style={[styles.textoAba, { color: corTexto }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
                 {pagina.titulo}
               </Texto>
             </Pressable>

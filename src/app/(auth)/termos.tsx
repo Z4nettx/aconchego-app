@@ -26,7 +26,9 @@ export default function Termos() {
       {TERMOS_DE_USO.map((paragrafo) => (
         <Texto key={paragrafo}>{paragrafo}</Texto>
       ))}
-      <Texto variante="titulo">Política de Privacidade</Texto>
+      <Texto variante="titulo" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+        Política de Privacidade
+      </Texto>
       {POLITICA_DE_PRIVACIDADE.map((paragrafo) => (
         <Texto key={paragrafo}>{paragrafo}</Texto>
       ))}

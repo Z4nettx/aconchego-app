@@ -620,6 +620,15 @@ de hoje com janela de detalhes e resumo do dia no calendário (RN-70); Configura
 com botões de letra que crescem em altura, ícones de digital e sair. Amarelo de "a
 pagar" não chega a 3:1 sobre branco, então o ponto leva contorno escuro.
 
+**Terceira revisão da 2A (2026-12-09, pedido do Eduardo).** "Responsável" vira
+**Cuidador**, com abas Conversas e Vínculos (RN-75); a conversa de texto da fase 5 foi
+antecipada, a pedido dele, sem áudio nem push: tabela `mensagens` com RLS e Realtime
+e a função `alertar_todos` (migration `20261212000200_conversas.sql`, 16 testes em
+`07_conversas_test.sql`), tela de conversa compartilhada entre o idoso e o cuidador
+(`src/features/conversa/TelaConversa.tsx`); janela de detalhes do remédio com Parar
+(RN-78); títulos numa linha com `adjustsFontSizeToFit`. A fase 5 fica com áudio,
+push e o painel do cuidador.
+
 **Tasks da 2A**
 
 - **2A.1 Banco.** Migration `20261211000100_modulos_idoso.sql` e teste

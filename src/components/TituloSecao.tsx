@@ -21,7 +21,14 @@ export function TituloSecao({ titulo, cor: corPropria, acao }: Props) {
   const cor = corPropria ?? doModulo;
   return (
     <View style={styles.linha}>
-      <Texto variante="destaque" accessibilityRole="header" style={styles.titulo}>
+      <Texto
+        variante="destaque"
+        accessibilityRole="header"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        style={styles.titulo}
+      >
         {titulo}
       </Texto>
       {acao ? (

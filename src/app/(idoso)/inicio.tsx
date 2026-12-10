@@ -25,13 +25,7 @@ type Cartao = { titulo: string; descricao: string; modulo: Modulo; Icone: Lucide
 const MODULOS: Cartao[] = [
   { titulo: 'Remédios', descricao: 'Hoje e consultas', modulo: 'remedios', Icone: Pill, rota: '/remedios' },
   { titulo: 'Contas', descricao: 'O que vence logo', modulo: 'contas', Icone: Wallet, rota: '/contas' },
-  {
-    titulo: 'Responsável',
-    descricao: 'Quem cuida de você',
-    modulo: 'responsavel',
-    Icone: HeartHandshake,
-    rota: '/responsavel',
-  },
+  { titulo: 'Cuidador', descricao: 'Conversas e vínculos', modulo: 'cuidador', Icone: HeartHandshake, rota: '/cuidador' },
   { titulo: 'Dúvidas', descricao: 'Celular, Pix e golpes', modulo: 'duvidas', Icone: MessageCircleQuestion },
 ];
 
@@ -57,7 +51,13 @@ export default function Inicio() {
               style={styles.cartao}
             >
               <IconeRedondo Icone={m.Icone} cor={cor} fundo={fundo} tamanho={60} />
-              <Texto variante="destaque" style={{ color: cor, fontWeight: '700' }}>
+              <Texto
+                variante="destaque"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+                style={{ color: cor, fontWeight: '800' }}
+              >
                 {m.titulo}
               </Texto>
               <Texto variante="pequeno" suave>
