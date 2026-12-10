@@ -50,7 +50,7 @@ registra.
 
 ### 4.3 Remédios
 
-- **RN-13** Um remédio tem nome, dosagem (texto livre, ex.: "1 comprimido de 50mg"), instruções opcionais (ex.: "em jejum"), um ou mais horários, dias da semana (padrão: todos), data de início e data de fim opcional.
+- **RN-13** Um remédio tem nome, tipo (**comprimido**, **gotas** ou **pó**), quantidade por dose (número de comprimidos, de gotas ou de medidas, para o pó), massa do comprimido em mg (só para comprimido; a partir de 1000 mg aparece em gramas: 1000 mg vira "1 g", 1500 mg vira "1,5 g"), instruções opcionais (ex.: "em jejum"), um ou mais horários, dias da semana (padrão: todos), data de início e data de fim opcional. O horário é escolhido no relógio do próprio celular, aberto ao tocar nele.
 - **RN-14** O idoso e os responsáveis ativos podem cadastrar, editar e desativar remédios do idoso. Toda alteração feita por responsável gera atividade e aparece para o idoso como "Ana alterou o horário da Losartana".
 - **RN-15** No horário de cada dose o celular do idoso dispara notificação local com som, mesmo com o app fechado e sem internet, com as ações **Tomei** e **Lembrar em 10 min**.
 - **RN-16** Com o app aberto no horário, aparece um alerta em tela cheia com o nome do remédio, a dosagem e os mesmos dois botões.
@@ -61,25 +61,26 @@ registra.
 
 ### 4.4 Faturas e pagamentos
 
-- **RN-21** Uma fatura tem descrição, categoria (RN-73), valor em reais com 2 casas, vencimento e código de pagamento opcional (linha digitável ou Pix copia e cola).
+- **RN-21** Uma fatura tem descrição, categoria (RN-73), valor em reais com 2 casas e vencimento. O app não pede código de pagamento: o código é pego na hora de pagar, no site ou aplicativo da empresa (RN-74).
 - **RN-22** Fatura pode ser recorrente mensal. Se o dia de vencimento não existir no mês (ex.: 31 em fevereiro), vence no último dia do mês.
 - **RN-23** O idoso recebe lembrete local 3 dias antes e no dia do vencimento, às 09:00.
 - **RN-24** Só o idoso vê e marca as faturas como pagas: as contas são **privadas do idoso** e o cuidador não tem acesso a elas. Fatura vencida e não paga aparece em vermelho no topo, com o texto "Venceu em 05/12".
 - **RN-25** O guia "Como pagar" é um só, genérico, dentro de Contas e Faturas (RN-74). Não reproduz a marca nem as telas de nenhum banco.
 - **RN-26** O app **nunca** pede senha de banco, número de cartão, token, código de SMS nem dado bancário. Todo guia termina com o aviso "Nenhum banco liga pedindo senha ou código. Na dúvida, desligue e fale com seu responsável."
-- **RN-27** O código de pagamento pode ser copiado com um toque, com confirmação "Código copiado".
+- **RN-27** (retirada em 2026-12-09: o app não guarda código de pagamento.)
 
 ### 4.12 Organização do app do idoso (revisão de 2026-12-09)
 
-- **RN-67** O Início do idoso tem a saudação e quatro cartões grandes, nesta ordem: **Remédios**, **Contas e Faturas**, **Responsável** e **Dúvidas sobre tecnologia**. Enquanto as dúvidas não existem, o cartão mostra "Em breve" e não abre. Configurações fica num botão abaixo dos cartões.
-- **RN-68** Remédios e Contas e Faturas têm partes internas. Abas no topo mostram o nome de cada parte; a pessoa troca tocando na aba ou arrastando a tela para o lado, e a aba atual fica marcada com cor e com texto para o leitor de tela.
+- **RN-67** O Início do idoso tem a saudação e quatro cartões numa grade de 2 por 2, cada um com ícone e cor própria: **Remédios** (verde), **Contas e Faturas** (azul), **Responsável** (rosa) e **Dúvidas sobre tecnologia** (âmbar). Enquanto as dúvidas não existem, o cartão mostra "Em breve" e não abre. Configurações é um ícone de engrenagem no canto superior direito, com o nome "Configurações" para o leitor de tela.
+- **RN-68** Remédios e Contas e Faturas têm partes internas. Os nomes das partes ficam lado a lado num trilho, como títulos de seção (não como botões), com ícone; uma pílula na cor do módulo marca a parte atual e desliza junto com o dedo, como no ZanettiHub. A pessoa troca tocando no título ou arrastando a tela para o lado.
 - **RN-69** Remédios > **Visão geral** mostra o dia de hoje por extenso ("Hoje é quarta-feira, 9 de dezembro"), os remédios de hoje com os horários em ordem e o botão "Adicionar remédio". Tocar num remédio abre a edição, onde também se para o remédio.
 - **RN-70** Remédios > **Calendário** mostra o mês com marcações nos dias de consulta, de início e de fim de remédio, com legenda escrita. Tocar num dia lista o que há nele. Há botões para o mês anterior e o próximo, e "Adicionar consulta".
 - **RN-71** Uma consulta tem data, hora, com quem (médico ou especialidade, obrigatório) e local (opcional). Consulta é dado de saúde: o idoso e os cuidadores ativos cadastram, alteram e excluem, e vale o consentimento de saúde (RN-55).
 - **RN-72** Contas e Faturas > **Visão geral** mostra no topo as **urgentes** (vencidas, e as que vencem em até 5 dias) e abaixo as demais contas a pagar, que podem ser ordenadas por urgência (data de vencimento) ou por categoria. Abaixo da lista fica o **Calendário de pagamentos**, com os dias de vencimento marcados e legenda (Vencida, A pagar, Paga); o botão "Calendário de pagamentos", no topo, só rola a tela até ele. As pagas do mês aparecem por último, recolhidas.
-- **RN-73** As categorias de conta são: Água, Luz, Gás, Telefone e internet, Cartão de crédito, Moradia (aluguel, condomínio, IPTU), Saúde e Outros.
+- **RN-73** As categorias de conta são: Luz, Água, Gás, Telefone e internet, Cartão de crédito, Mercado, Moradia (aluguel, condomínio, IPTU), Saúde e Outros.
 - **RN-74** Contas e Faturas > **Como pagar** explica em passos curtos e numerados: achar a conta (no papel, no e-mail ou no aplicativo da empresa), pegar o boleto ou o código Pix no site ou aplicativo da empresa, copiar o código, abrir o aplicativo do banco, escolher Pix ou "Pagar boleto", colar o código e conferir nome e valor antes de confirmar. Termina com o aviso da RN-26.
 - **RN-75** O cartão **Responsável** mostra o número fixo para o cuidador (RN-05), quem acompanha o idoso e o botão para encerrar cada acompanhamento (RN-12, RN-56).
+- **RN-76** Formulários de cadastro (remédio, consulta, conta) mostram todos os campos numa tela só. A tela sobe junto com o teclado para o campo em uso ficar visível, e o botão "Próximo" do teclado leva ao campo seguinte; no último, o teclado mostra "Concluir".
 
 ### 4.5 Dúvidas frequentes
 
@@ -166,13 +167,13 @@ registra.
 | Boas-vindas | Escolha "Sou eu quem vai usar" (idoso) ou "Vou cuidar de alguém" (responsável). |
 | Cadastro | Um campo por passo: nome, e-mail (com "Este e-mail está certo?"), senha (com **Mostrar senha**), código recebido por e-mail, Termos e Política, consentimento de dados de saúde. Depois, a permissão de notificação e a de alarmes explicadas antes do pedido do sistema. |
 | Entrar | E-mail e senha, link "Esqueci minha senha". Para quem já tem conta (celular novo, por exemplo). |
-| Início | Saudação e os cartões Remédios, Contas e Faturas, Responsável, Dúvidas sobre tecnologia ("Em breve"); botão Configurações (RN-67). |
+| Início | Saudação e os cartões Remédios, Contas e Faturas, Responsável, Dúvidas sobre tecnologia ("Em breve") em grade 2x2; engrenagem de Configurações no canto superior direito (RN-67). |
 | Remédios | Abas Visão geral (hoje, lista do dia, adicionar remédio) e Calendário (consultas, início e fim de remédio, adicionar consulta) (RN-68 a RN-71). |
 | Contas e Faturas | Abas Visão geral (urgentes, demais contas com ordenação, calendário de pagamentos) e Como pagar (RN-72 a RN-74); detalhe com "Copiar código" e "Marcar como paga". |
 | Responsável | Número para o cuidador, quem acompanha, encerrar acompanhamento (RN-75). |
 | Dúvidas | Temas em cartões grandes, busca, leitura em voz alta. |
 | Conversa | Mensagens, botão de áudio segurar-para-gravar, campo de texto. |
-| Configurações | Tamanho da letra, digital, permissão de alarmes, Meus dados, sair, excluir conta. |
+| Configurações | Aberta pela engrenagem do Início. Diminuir e aumentar letra (com exemplo), digital, permissão de alarmes, Meus dados, sair, excluir conta. |
 
 ### Responsável
 
@@ -188,7 +189,7 @@ registra.
 
 ### Acessibilidade (prioridade máxima)
 
-- **RNF-01** Texto de corpo com no mínimo 20pt; títulos com 28pt ou mais. O app respeita a escala de fonte do sistema e oferece 3 tamanhos próprios.
+- **RNF-01** Texto de corpo com 18pt no tamanho padrão e títulos com 26pt, medidas que deixam os cartões folgados numa tela de 375pt. Em Configurações, os botões **Diminuir letra** e **Aumentar letra** mudam o tamanho em 6 degraus, de 90% a 150% do padrão (de 16pt a 27pt no corpo). O app respeita também a escala de fonte do sistema, com teto para o layout não quebrar.
 - **RNF-02** Alvos de toque com no mínimo 56 × 56 pt, acima do mínimo de 44pt, porque o público tem tremor e precisão menor.
 - **RNF-03** Contraste mínimo 7:1 em texto (WCAG AAA). Cor nunca é a única forma de informação: estado sempre tem texto ("Tomado", "Atrasado").
 - **RNF-04** Nenhuma ação depende só de gesto escondido. Arrastar para o lado entre as partes de um módulo é atalho: sempre há abas com o nome de cada parte (RN-68). A exceção é gravar áudio, que tem instrução visível.

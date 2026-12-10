@@ -19,7 +19,6 @@ const conta = (parte: Partial<Fatura>): Fatura => ({
   valor: '100.00',
   vencimento: '2026-12-20',
   recorrente: false,
-  codigo_pagamento: null,
   pago_em: null,
   ...parte,
 });

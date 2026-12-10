@@ -1,4 +1,6 @@
 import {
+  formatarMassa,
+  textoDose,
   dosesDoDia,
   eventosDoDia,
   marcasDeSaude,
@@ -11,7 +13,10 @@ const remedio = (parte: Partial<Medicamento>): Medicamento => ({
   id: 'm1',
   idoso_id: 'i1',
   nome: 'Losartana',
-  dosagem: '1 comprimido',
+  tipo: 'comprimido',
+  quantidade: '1.00',
+  massa_mg: 50,
+  dosagem: null,
   instrucoes: null,
   horarios: ['20:00:00', '08:00:00'],
   dias_semana: [1, 2, 3, 4, 5, 6, 7],
@@ -75,5 +80,19 @@ describe('agenda de saúde', () => {
     expect(textoDosDias([1, 2, 3, 4, 5, 6, 7])).toBe('Todos os dias');
     expect(textoDosDias([6, 2, 4])).toBe('Seg, Qua e Sex');
     expect(textoDosDias([1])).toBe('Dom');
+  });
+
+  it('converte mg em gramas a partir de 1000', () => {
+    expect(formatarMassa(500)).toBe('500 mg');
+    expect(formatarMassa(1000)).toBe('1 g');
+    expect(formatarMassa(1500)).toBe('1,5 g');
+  });
+
+  it('escreve a dose conforme o tipo', () => {
+    expect(textoDose(remedio({ quantidade: '2.00', massa_mg: 1000 }))).toBe('2 comprimidos de 1 g');
+    expect(textoDose(remedio({ quantidade: '0.5', massa_mg: null }))).toBe('0,5 comprimido');
+    expect(textoDose(remedio({ tipo: 'gotas', quantidade: 10, massa_mg: null }))).toBe('10 gotas');
+    expect(textoDose(remedio({ tipo: 'po', quantidade: 1, massa_mg: null }))).toBe('1 medida');
+    expect(textoDose(remedio({ tipo: null, quantidade: null, dosagem: '1 colher' }))).toBe('1 colher');
   });
 });

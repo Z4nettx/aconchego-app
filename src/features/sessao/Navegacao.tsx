@@ -36,9 +36,6 @@ export function Navegacao() {
       <Stack.Protected guard={destino.grupo === 'responsavel'}>
         <Stack.Screen name="(responsavel)" />
       </Stack.Protected>
-      <Stack.Protected guard={__DEV__}>
-        <Stack.Screen name="amostra" />
-      </Stack.Protected>
     </Stack>
   );
 }

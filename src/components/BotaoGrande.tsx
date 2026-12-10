@@ -14,6 +14,8 @@ type Props = {
   /** Ícone opcional, mostrado ao lado do texto. Nunca substitui o rótulo. */
   icone?: ReactNode;
   desabilitado?: boolean;
+  /** Cor do módulo no lugar da cor principal (primário e secundário). */
+  cor?: string;
   testID?: string;
 };
 
@@ -35,8 +37,12 @@ export function BotaoGrande({
   variante = 'primario',
   icone,
   desabilitado = false,
+  cor,
   testID,
 }: Props) {
+  const fundo = cor && variante === 'primario' ? cor : FUNDO[variante];
+  const corTexto = cor && variante === 'secundario' ? cor : COR_TEXTO[variante];
+  const borda = variante === 'secundario' ? (cor ?? cores.primaria) : fundo;
   return (
     <Pressable
       accessibilityRole="button"
@@ -48,15 +54,15 @@ export function BotaoGrande({
       style={({ pressed }) => [
         styles.botao,
         {
-          backgroundColor: FUNDO[variante],
-          borderColor: variante === 'secundario' ? cores.primaria : FUNDO[variante],
+          backgroundColor: fundo,
+          borderColor: borda,
           opacity: desabilitado ? 0.5 : pressed ? 0.85 : 1,
         },
       ]}
     >
       <View style={styles.conteudo}>
         {icone}
-        <Texto variante="destaque" style={[styles.texto, { color: COR_TEXTO[variante] }]}>
+        <Texto variante="destaque" style={[styles.texto, { color: corTexto }]}>
           {label}
         </Texto>
       </View>

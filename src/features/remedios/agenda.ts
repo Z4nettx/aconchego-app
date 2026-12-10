@@ -2,11 +2,18 @@ import type { Marca } from '@/components/Calendario';
 import { diaDaSemana, horaCurta } from '@/lib/datas';
 import { cores } from '@/theme/tokens';
 
+export type TipoRemedio = 'comprimido' | 'gotas' | 'po';
+
 export type Medicamento = {
   id: string;
   idoso_id: string;
   nome: string;
-  dosagem: string;
+  tipo: TipoRemedio | null;
+  /** Comprimidos, gotas ou medidas por dose. O banco pode devolver `numeric` como texto. */
+  quantidade: number | string | null;
+  massa_mg: number | null;
+  /** Texto livre dos remédios cadastrados antes do tipo existir. */
+  dosagem: string | null;
   instrucoes: string | null;
   horarios: string[];
   dias_semana: number[];
@@ -96,3 +103,38 @@ export function textoDosDias(dias: number[]): string {
   const lista = [...dias].sort().map((d) => nomes[d - 1]);
   return lista.length === 1 ? lista[0] : `${lista.slice(0, -1).join(', ')} e ${lista.at(-1)}`;
 }
+
+const numero = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
+
+/** RN-13: abaixo de 1000 mg em mg; a partir de 1000 em gramas ("1 g", "1,5 g"). */
+export function formatarMassa(mg: number): string {
+  return mg < 1000 ? `${numero(mg)} mg` : `${numero(mg / 1000)} g`;
+}
+
+const UNIDADE: Record<TipoRemedio, [string, string]> = {
+  comprimido: ['comprimido', 'comprimidos'],
+  gotas: ['gota', 'gotas'],
+  po: ['medida', 'medidas'],
+};
+
+/** "2 comprimidos de 500 mg", "10 gotas", "1 medida". O remédio antigo mostra o texto livre. */
+export function textoDose(m: Pick<Medicamento, 'tipo' | 'quantidade' | 'massa_mg' | 'dosagem'>): string {
+  if (!m.tipo || m.quantidade === null) return m.dosagem ?? '';
+  const qtd = Number(m.quantidade);
+  const [um, varios] = UNIDADE[m.tipo];
+  const base = `${numero(qtd)} ${qtd > 1 ? varios : um}`;
+  return m.tipo === 'comprimido' && m.massa_mg ? `${base} de ${formatarMassa(m.massa_mg)}` : base;
+}
+
+export const ROTULO_TIPO: Record<TipoRemedio, string> = {
+  comprimido: 'Comprimido',
+  gotas: 'Gotas',
+  po: 'Pó',
+};
+
+/** Pergunta da quantidade conforme o tipo. */
+export const PERGUNTA_QUANTIDADE: Record<TipoRemedio, string> = {
+  comprimido: 'Quantos comprimidos por vez?',
+  gotas: 'Quantas gotas por vez?',
+  po: 'Quantas medidas por vez?',
+};

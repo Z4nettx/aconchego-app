@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { BookOpen, CalendarDays, LayoutList, Plus, ShieldAlert } from 'lucide-react-native';
 import { useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
@@ -10,7 +11,10 @@ import { Cartao } from '@/components/Cartao';
 import { CartaoToque } from '@/components/CartaoToque';
 import { Opcoes } from '@/components/Opcoes';
 import { Selo } from '@/components/Selo';
+import { IconeRedondo } from '@/components/IconeRedondo';
 import { Texto } from '@/components/Texto';
+import { TituloSecao } from '@/components/TituloSecao';
+import { ICONE_CATEGORIA } from '@/features/contas/icones';
 import { AVISO_GOLPE, PASSOS_COMO_PAGAR } from '@/content/comoPagar';
 import {
   centavos,
@@ -27,7 +31,9 @@ import {
 import { useFaturas } from '@/features/contas/useFaturas';
 import { useSessao } from '@/features/sessao/SessaoProvider';
 import { hojeIso, mesDe, porExtenso } from '@/lib/datas';
-import { cores, espaco } from '@/theme/tokens';
+import { cores, espaco, modulos } from '@/theme/tokens';
+
+const { cor: COR, fundo: FUNDO } = modulos.contas;
 
 const abrir = (f: Fatura) => router.push({ pathname: '/contas/[id]', params: { id: f.id } });
 
@@ -62,9 +68,7 @@ export default function Contas() {
       }
       calendario={
         <View onLayout={(e) => (posicaoCalendario.current = e.nativeEvent.layout.y)} style={styles.bloco}>
-          <Texto variante="titulo" accessibilityRole="header">
-            Calendário de pagamentos
-          </Texto>
+          <TituloSecao titulo="Calendário de pagamentos" cor={COR} />
           <Calendario
             mes={mes}
             aoMudarMes={setMes}
@@ -72,6 +76,7 @@ export default function Contas() {
             selecionado={dia}
             aoEscolher={setDia}
             hoje={hoje}
+            cor={COR}
             legenda={Object.values(LEGENDA_PAGAMENTOS)}
           />
           <Texto variante="destaque" accessibilityLiveRegion="polite">
@@ -93,10 +98,11 @@ export default function Contas() {
   return (
     <TelaComAbas
       titulo="Contas e Faturas"
+      cor={COR}
       aoVoltar={() => router.back()}
       paginas={[
-        { titulo: 'Visão geral', conteudo: visaoGeral, rolagem },
-        { titulo: 'Como pagar', conteudo: <ComoPagar /> },
+        { titulo: 'Visão geral', Icone: LayoutList, conteudo: visaoGeral, rolagem },
+        { titulo: 'Como pagar', Icone: BookOpen, conteudo: <ComoPagar /> },
       ]}
     />
   );
@@ -111,16 +117,29 @@ function CartaoFatura({ fatura: f, hoje }: { fatura: Fatura; hoje: string }) {
       rotulo={`${f.descricao}, ${valor}, ${vence}, ${rotuloCategoria(f.categoria)}. Toque para ver.`}
       onPress={() => abrir(f)}
       alerta={s === 'vencida'}
-      destaque={s === 'urgente'}
+      corDestaque={s === 'urgente' ? COR : undefined}
     >
       <View style={styles.linha}>
-        <Texto variante="destaque" style={styles.flex}>
-          {f.descricao}
+        <IconeRedondo
+          Icone={ICONE_CATEGORIA[f.categoria]}
+          cor={s === 'vencida' ? cores.perigo : COR}
+          fundo={s === 'vencida' ? cores.superficie : FUNDO}
+        />
+        <View style={styles.flex}>
+          <Texto variante="destaque" style={{ fontWeight: '700' }}>
+            {f.descricao}
+          </Texto>
+          <Texto
+            variante="pequeno"
+            style={s === 'vencida' ? { color: cores.perigo, fontWeight: '700' } : { color: cores.textoSuave }}
+          >
+            {vence}
+          </Texto>
+        </View>
+        <Texto variante="destaque" style={{ fontWeight: '700' }}>
+          {valor}
         </Texto>
-        <Texto variante="destaque">{valor}</Texto>
       </View>
-      <Texto style={s === 'vencida' ? { color: cores.perigo, fontWeight: '700' } : undefined}>{vence}</Texto>
-      <Texto suave>{rotuloCategoria(f.categoria)}</Texto>
       {s === 'paga' ? <Selo texto="Paga" tom="sucesso" /> : null}
     </CartaoToque>
   );
@@ -141,12 +160,19 @@ function VisaoGeral({ faturas, hoje, ordem, aoOrdenar, aoVerCalendario, calendar
 
   return (
     <>
-      <BotaoGrande label="Adicionar conta" onPress={() => router.push('/contas/nova')} />
-      <BotaoGrande label="Calendário de pagamentos" variante="secundario" onPress={aoVerCalendario} />
+      <BotaoGrande
+        cor={COR}
+        variante="secundario"
+        icone={<CalendarDays size={22} color={COR} />}
+        label="Calendário de pagamentos"
+        onPress={aoVerCalendario}
+      />
 
-      <Texto variante="titulo" accessibilityRole="header">
-        Urgentes
-      </Texto>
+      <TituloSecao
+        titulo="Urgentes"
+        cor={COR}
+        acao={{ rotulo: 'Adicionar conta', Icone: Plus, aoTocar: () => router.push('/contas/nova') }}
+      />
       {urgentes.length === 0 ? (
         <Texto suave>Nenhuma conta vencida ou vencendo nos próximos 5 dias.</Texto>
       ) : null}
@@ -154,12 +180,13 @@ function VisaoGeral({ faturas, hoje, ordem, aoOrdenar, aoVerCalendario, calendar
         <CartaoFatura key={f.id} fatura={f} hoje={hoje} />
       ))}
 
-      <Texto variante="titulo" accessibilityRole="header">
-        Demais contas
-      </Texto>
-      <Cartao>
-        <Texto variante="destaque">Mostrar por</Texto>
+      <TituloSecao titulo="Demais contas" cor={COR} />
+      <View style={styles.bloco}>
+        <Texto variante="pequeno" suave>
+          Mostrar por
+        </Texto>
         <Opcoes
+          cor={COR}
           opcoes={[
             { valor: 'urgencia', rotulo: 'Data de vencimento' },
             { valor: 'categoria', rotulo: 'Tipo de conta' },
@@ -167,7 +194,7 @@ function VisaoGeral({ faturas, hoje, ordem, aoOrdenar, aoVerCalendario, calendar
           marcadas={[ordem]}
           aoTocar={aoOrdenar}
         />
-      </Cartao>
+      </View>
       {demais.every((g) => g.faturas.length === 0) ? <Texto suave>Nenhuma outra conta a pagar.</Texto> : null}
       {demais.map((grupo) => (
         <View key={grupo.titulo ?? 'todas'} style={styles.bloco}>
@@ -186,6 +213,7 @@ function VisaoGeral({ faturas, hoje, ordem, aoOrdenar, aoVerCalendario, calendar
         <>
           <BotaoGrande
             label={verPagas ? 'Esconder as pagas deste mês' : `Ver as pagas deste mês (${pagas.length})`}
+            cor={COR}
             variante="secundario"
             onPress={() => setVerPagas(!verPagas)}
           />
@@ -201,9 +229,7 @@ function VisaoGeral({ faturas, hoje, ordem, aoOrdenar, aoVerCalendario, calendar
 function ComoPagar() {
   return (
     <>
-      <Texto variante="titulo" accessibilityRole="header">
-        Como pagar uma conta
-      </Texto>
+      <TituloSecao titulo="Como pagar uma conta" cor={COR} />
       <Texto>
         Você paga pelo aplicativo do seu banco. O Aconchego não paga nada e nunca pede senha.
       </Texto>
@@ -222,10 +248,13 @@ function ComoPagar() {
           <Texto>{passo.texto}</Texto>
         </Cartao>
       ))}
-      <Cartao destaque>
-        <Texto variante="destaque" style={{ color: cores.perigo }}>
-          Cuidado com golpes
-        </Texto>
+      <Cartao corDestaque={cores.perigo}>
+        <View style={styles.linha}>
+          <ShieldAlert size={26} color={cores.perigo} />
+          <Texto variante="destaque" style={{ color: cores.perigo, fontWeight: '700' }}>
+            Cuidado com golpes
+          </Texto>
+        </View>
         <Texto>{AVISO_GOLPE}</Texto>
       </Cartao>
     </>
@@ -233,7 +262,7 @@ function ComoPagar() {
 }
 
 const styles = StyleSheet.create({
-  bloco: { gap: espaco.medio },
+  bloco: { gap: espaco.pequeno },
   linha: { flexDirection: 'row', alignItems: 'center', gap: espaco.medio },
   flex: { flex: 1 },
   numero: {
@@ -242,6 +271,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: cores.primaria,
+    backgroundColor: COR,
   },
 });

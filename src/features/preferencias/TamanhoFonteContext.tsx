@@ -4,47 +4,60 @@ import type { ReactNode } from 'react';
 
 import {
   CHAVE_TAMANHO_FONTE,
-  MULTIPLICADOR_POR_NIVEL,
-  ehNivelFonte,
+  escalaDe,
+  lerNivelSalvo,
+  NIVEL_MAXIMO,
+  NIVEL_MINIMO,
+  NIVEL_PADRAO,
   type NivelFonte,
 } from './tamanhoFonte';
 
 type Valor = {
   nivel: NivelFonte;
   multiplicador: number;
-  definirNivel: (nivel: NivelFonte) => void;
+  aumentar: () => void;
+  diminuir: () => void;
+  podeAumentar: boolean;
+  podeDiminuir: boolean;
 };
 
 const Contexto = createContext<Valor | null>(null);
 
 export function TamanhoFonteProvider({ children }: { children: ReactNode }) {
-  const [nivel, setNivel] = useState<NivelFonte>('normal');
+  const [nivel, setNivel] = useState<NivelFonte>(NIVEL_PADRAO);
 
   useEffect(() => {
     let ativo = true;
     AsyncStorage.getItem(CHAVE_TAMANHO_FONTE)
       .then((salvo) => {
-        // Valor salvo inválido ou de versão antiga do app cai em "normal".
-        if (ativo && ehNivelFonte(salvo)) setNivel(salvo);
+        if (ativo) setNivel(lerNivelSalvo(salvo));
       })
       .catch(() => {
-        // Sem leitura do armazenamento o app segue com o tamanho normal.
+        // Sem leitura do armazenamento o app segue com o tamanho padrão.
       });
     return () => {
       ativo = false;
     };
   }, []);
 
-  const definirNivel = useCallback((novo: NivelFonte) => {
-    setNivel(novo);
-    AsyncStorage.setItem(CHAVE_TAMANHO_FONTE, novo).catch(() => {
+  const definir = useCallback((novo: NivelFonte) => {
+    const limitado = Math.min(NIVEL_MAXIMO, Math.max(NIVEL_MINIMO, novo));
+    setNivel(limitado);
+    AsyncStorage.setItem(CHAVE_TAMANHO_FONTE, String(limitado)).catch(() => {
       // A escolha vale nesta sessão mesmo que não consiga ser salva.
     });
   }, []);
 
   const valor = useMemo(
-    () => ({ nivel, multiplicador: MULTIPLICADOR_POR_NIVEL[nivel], definirNivel }),
-    [nivel, definirNivel],
+    () => ({
+      nivel,
+      multiplicador: escalaDe(nivel),
+      aumentar: () => definir(nivel + 1),
+      diminuir: () => definir(nivel - 1),
+      podeAumentar: nivel < NIVEL_MAXIMO,
+      podeDiminuir: nivel > NIVEL_MINIMO,
+    }),
+    [nivel, definir],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

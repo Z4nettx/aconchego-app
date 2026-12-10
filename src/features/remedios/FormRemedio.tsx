@@ -1,21 +1,29 @@
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Droplets, Package, Pill, Plus } from 'lucide-react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, View, type TextInputInstance } from 'react-native';
 
+import { Aviso } from '@/components/Aviso';
 import { BotaoGrande } from '@/components/BotaoGrande';
 import { Campo } from '@/components/Campo';
+import { CampoHorario } from '@/components/CampoHorario';
 import { Cartao } from '@/components/Cartao';
 import { Opcoes } from '@/components/Opcoes';
-import { Passos } from '@/components/Passos';
 import { Texto } from '@/components/Texto';
 import { completa, DIAS_CURTOS, diasEntre, horaCurta, somarDias } from '@/lib/datas';
-import { cores, espaco } from '@/theme/tokens';
+import { espaco, modulos } from '@/theme/tokens';
 
-import { textoDosDias, type Medicamento } from './agenda';
-import { SeletorHorario } from './SeletorHorario';
+import {
+  formatarMassa,
+  PERGUNTA_QUANTIDADE,
+  ROTULO_TIPO,
+  textoDose,
+  type Medicamento,
+  type TipoRemedio,
+} from './agenda';
 
 export type ValoresRemedio = Pick<
   Medicamento,
-  'nome' | 'dosagem' | 'instrucoes' | 'horarios' | 'dias_semana' | 'fim'
+  'nome' | 'tipo' | 'quantidade' | 'massa_mg' | 'instrucoes' | 'horarios' | 'dias_semana' | 'fim'
 >;
 
 type Props = {
@@ -28,179 +36,231 @@ type Props = {
   aoCancelar: () => void;
 };
 
+const COR = modulos.remedios.cor;
 const TODOS = [1, 2, 3, 4, 5, 6, 7];
+const ICONE_TIPO = { comprimido: Pill, gotas: Droplets, po: Package } as const;
 
-/** Cadastro e edição de remédio, um campo por passo (RN-13). */
+/** "1,5" vira 1.5; o que não for número positivo vira null. */
+export function lerNumero(texto: string, inteiro = false): number | null {
+  const limpo = texto.trim().replace(',', '.');
+  if (!/^\d+(\.\d{1,2})?$/.test(limpo)) return null;
+  const n = Number(limpo);
+  if (n <= 0 || (inteiro && !Number.isInteger(n))) return null;
+  return n;
+}
+
+type Erros = Partial<Record<'nome' | 'quantidade' | 'massa' | 'horarios' | 'dias' | 'quantosDias', string>>;
+
+/** Cadastro e edição de remédio, todos os campos numa tela (RN-13, RN-76). */
 export function FormRemedio({ inicio, inicial, enviando, erro, aoSalvar, aoCancelar }: Props) {
   const [nome, setNome] = useState(inicial?.nome ?? '');
-  const [dosagem, setDosagem] = useState(inicial?.dosagem ?? '');
+  const [tipo, setTipo] = useState<TipoRemedio>(inicial?.tipo ?? 'comprimido');
+  const [quantidade, setQuantidade] = useState(
+    inicial?.quantidade != null ? String(Number(inicial.quantidade)).replace('.', ',') : '1',
+  );
+  const [massa, setMassa] = useState(inicial?.massa_mg ? String(inicial.massa_mg) : '');
   const [instrucoes, setInstrucoes] = useState(inicial?.instrucoes ?? '');
-  const [horarios, setHorarios] = useState<string[]>(
-    inicial ? inicial.horarios.map(horaCurta) : ['08:00'],
-  );
+  const [horarios, setHorarios] = useState<string[]>(inicial ? inicial.horarios.map(horaCurta) : ['08:00']);
+  const [todosOsDias, setTodosOsDias] = useState(!inicial || inicial.dias_semana.length === 7);
   const [dias, setDias] = useState<number[]>(inicial?.dias_semana ?? TODOS);
-  const [todosOsDias, setTodosOsDias] = useState(dias.length === 7);
   const [continuo, setContinuo] = useState(!inicial?.fim);
-  const [quantosDias, setQuantosDias] = useState(
-    inicial?.fim ? diasEntre(inicio, inicial.fim) + 1 : 7,
-  );
+  const [quantosDias, setQuantosDias] = useState(inicial?.fim ? String(diasEntre(inicio, inicial.fim) + 1) : '7');
+  const [erros, setErros] = useState<Erros>({});
 
+  const refQuantidade = useRef<TextInputInstance>(null);
+  const refMassa = useRef<TextInputInstance>(null);
+  const refInstrucoes = useRef<TextInputInstance>(null);
+
+  const qtd = lerNumero(quantidade, tipo === 'gotas');
+  const mg = tipo === 'comprimido' && massa.trim() ? lerNumero(massa, true) : null;
+  const nDias = lerNumero(quantosDias, true);
+  const fim = continuo || !nDias ? null : somarDias(inicio, nDias - 1);
   const diasFinais = todosOsDias ? TODOS : [...dias].sort();
-  const fim = continuo ? null : somarDias(inicio, quantosDias - 1);
+  const legadoSemTipo = inicial && !inicial.tipo && inicial.dosagem;
 
-  const passos = [
-    {
-      titulo: 'Qual é o remédio?',
-      conteudo: <Campo rotulo="Nome do remédio" value={nome} onChangeText={setNome} maxLength={80} autoFocus />,
-      validar: () => (nome.trim() ? null : 'Escreva o nome do remédio.'),
-    },
-    {
-      titulo: 'Quanto tomar?',
-      ajuda: 'Por exemplo: 1 comprimido de 50mg.',
-      conteudo: <Campo rotulo="Quantidade" value={dosagem} onChangeText={setDosagem} maxLength={80} />,
-      validar: () => (dosagem.trim() ? null : 'Escreva quanto tomar.'),
-    },
-    {
-      titulo: 'Algum cuidado?',
-      ajuda: 'Por exemplo: em jejum, ou depois do almoço. Se não tiver, toque em Continuar.',
-      conteudo: (
-        <Campo rotulo="Cuidado (opcional)" value={instrucoes} onChangeText={setInstrucoes} maxLength={200} />
-      ),
-    },
-    {
-      titulo: 'Em que horários?',
-      conteudo: (
-        <View style={styles.lista}>
-          {horarios.map((h, i) => (
-            <View key={i} style={styles.lista}>
-              <SeletorHorario
-                rotulo={horarios.length > 1 ? `${i + 1}º horário` : 'Horário'}
-                valor={h}
-                aoMudar={(novo) => setHorarios(horarios.map((x, j) => (j === i ? novo : x)))}
-              />
-              {horarios.length > 1 ? (
-                <BotaoGrande
-                  label={`Tirar o ${i + 1}º horário`}
-                  variante="secundario"
-                  onPress={() => setHorarios(horarios.filter((_, j) => j !== i))}
-                />
-              ) : null}
-            </View>
-          ))}
-          {horarios.length < 8 ? (
-            <BotaoGrande
-              label="Adicionar outro horário"
-              onPress={() => setHorarios([...horarios, '12:00'])}
-            />
-          ) : null}
-        </View>
-      ),
-      validar: () =>
-        new Set(horarios).size === horarios.length ? null : 'Há dois horários iguais. Mude ou tire um.',
-    },
-    {
-      titulo: 'Em que dias?',
-      conteudo: (
-        <View style={styles.lista}>
-          <Opcoes
-            opcoes={[
-              { valor: 'todos', rotulo: 'Todos os dias' },
-              { valor: 'alguns', rotulo: 'Só em alguns dias' },
-            ]}
-            marcadas={[todosOsDias ? 'todos' : 'alguns']}
-            aoTocar={(v) => setTodosOsDias(v === 'todos')}
-          />
-          {todosOsDias ? null : (
-            <Opcoes
-              multipla
-              emLinha
-              opcoes={DIAS_CURTOS.map((rotulo, i) => ({ valor: i + 1, rotulo }))}
-              marcadas={dias}
-              aoTocar={(d) => setDias(dias.includes(d) ? dias.filter((x) => x !== d) : [...dias, d])}
-            />
-          )}
-        </View>
-      ),
-      validar: () => (diasFinais.length ? null : 'Escolha pelo menos um dia.'),
-    },
-    {
-      titulo: 'Até quando?',
-      conteudo: (
-        <View style={styles.lista}>
-          <Opcoes
-            opcoes={[
-              { valor: 'continuo', rotulo: 'Uso contínuo, sem data para acabar' },
-              { valor: 'dias', rotulo: 'Por alguns dias' },
-            ]}
-            marcadas={[continuo ? 'continuo' : 'dias']}
-            aoTocar={(v) => setContinuo(v === 'continuo')}
-          />
-          {continuo ? null : (
-            <Cartao>
-              <Texto style={styles.numero} accessibilityLiveRegion="polite">
-                {quantosDias} {quantosDias === 1 ? 'dia' : 'dias'}
-              </Texto>
-              <View style={styles.linha}>
-                <View style={styles.metade}>
-                  <BotaoGrande
-                    label="- 1 dia"
-                    variante="secundario"
-                    onPress={() => setQuantosDias(Math.max(1, quantosDias - 1))}
-                  />
-                </View>
-                <View style={styles.metade}>
-                  <BotaoGrande
-                    label="+ 1 dia"
-                    variante="secundario"
-                    onPress={() => setQuantosDias(Math.min(365, quantosDias + 1))}
-                  />
-                </View>
-              </View>
-              {fim ? <Texto>Último dia: {completa(fim)}</Texto> : null}
-            </Cartao>
-          )}
-        </View>
-      ),
-    },
-    {
-      titulo: 'Confira',
-      conteudo: (
-        <Cartao destaque>
-          <Texto variante="destaque">{nome.trim()}</Texto>
-          <Texto>{dosagem.trim()}</Texto>
-          {instrucoes.trim() ? <Texto>{instrucoes.trim()}</Texto> : null}
-          <Texto>Horários: {[...horarios].sort().join(', ')}</Texto>
-          <Texto>{textoDosDias(diasFinais)}</Texto>
-          <Texto>{fim ? `Até ${completa(fim)}` : 'Uso contínuo'}</Texto>
-        </Cartao>
-      ),
-    },
-  ];
+  const salvar = () => {
+    const novos: Erros = {};
+    if (!nome.trim()) novos.nome = 'Escreva o nome do remédio.';
+    if (!qtd) novos.quantidade = tipo === 'gotas' ? 'Escreva um número inteiro, como 10.' : 'Escreva um número, como 1 ou 0,5.';
+    if (tipo === 'comprimido' && massa.trim() && !mg) novos.massa = 'Escreva só o número de mg, como 500.';
+    if (new Set(horarios).size !== horarios.length) novos.horarios = 'Há dois horários iguais. Mude ou tire um.';
+    if (!diasFinais.length) novos.dias = 'Escolha pelo menos um dia.';
+    if (!continuo && (!nDias || nDias > 365)) novos.quantosDias = 'Escreva quantos dias, de 1 a 365.';
+    setErros(novos);
+    if (Object.keys(novos).length || !qtd) return;
+    aoSalvar({
+      nome: nome.trim(),
+      tipo,
+      quantidade: qtd,
+      massa_mg: mg,
+      instrucoes: instrucoes.trim() || null,
+      horarios: [...horarios].sort(),
+      dias_semana: diasFinais,
+      fim,
+    });
+  };
 
   return (
-    <Passos
-      passos={passos}
-      rotuloConcluir="Salvar remédio"
-      enviando={enviando}
-      erro={erro}
-      aoCancelar={aoCancelar}
-      aoConcluir={() =>
-        aoSalvar({
-          nome: nome.trim(),
-          dosagem: dosagem.trim(),
-          instrucoes: instrucoes.trim() || null,
-          horarios: [...horarios].sort(),
-          dias_semana: diasFinais,
-          fim,
-        })
-      }
-    />
+    <View style={styles.form}>
+      <Campo
+        rotulo="Nome do remédio"
+        value={nome}
+        onChangeText={setNome}
+        maxLength={80}
+        erro={erros.nome}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => refQuantidade.current?.focus()}
+      />
+
+      <View style={styles.grupo}>
+        <Texto variante="destaque">Como é o remédio?</Texto>
+        <Opcoes
+          cor={COR}
+          opcoes={(['comprimido', 'gotas', 'po'] as const).map((t) => ({
+            valor: t,
+            rotulo: ROTULO_TIPO[t],
+            Icone: ICONE_TIPO[t],
+          }))}
+          marcadas={[tipo]}
+          aoTocar={setTipo}
+        />
+        {legadoSemTipo ? <Texto variante="pequeno" suave>Antes estava escrito: {inicial.dosagem}</Texto> : null}
+      </View>
+
+      <Campo
+        ref={refQuantidade}
+        rotulo={PERGUNTA_QUANTIDADE[tipo]}
+        value={quantidade}
+        onChangeText={setQuantidade}
+        keyboardType="decimal-pad"
+        maxLength={6}
+        erro={erros.quantidade}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => (tipo === 'comprimido' ? refMassa : refInstrucoes).current?.focus()}
+      />
+
+      {tipo === 'comprimido' ? (
+        <View style={styles.grupo}>
+          <Campo
+            ref={refMassa}
+            rotulo="Quantos mg tem cada comprimido?"
+            ajuda="Está escrito na caixa, como 500 mg. Se não souber, deixe em branco."
+            value={massa}
+            onChangeText={setMassa}
+            keyboardType="number-pad"
+            maxLength={6}
+            erro={erros.massa}
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => refInstrucoes.current?.focus()}
+          />
+          {mg && mg >= 1000 ? <Texto style={{ color: COR }}>Isso é {formatarMassa(mg)}.</Texto> : null}
+        </View>
+      ) : null}
+
+      <Campo
+        ref={refInstrucoes}
+        rotulo="Algum cuidado? (opcional)"
+        ajuda="Por exemplo: em jejum, ou depois do almoço."
+        value={instrucoes}
+        onChangeText={setInstrucoes}
+        maxLength={200}
+        returnKeyType="done"
+      />
+
+      <View style={styles.grupo}>
+        <Texto variante="destaque">Em que horários?</Texto>
+        <Texto variante="pequeno" suave>Toque no horário para mudar.</Texto>
+        <View style={styles.horarios}>
+          {horarios.map((h, i) => (
+            <CampoHorario
+              key={i}
+              rotulo={`Horário ${i + 1}`}
+              valor={h}
+              cor={COR}
+              aoMudar={(novo) => setHorarios(horarios.map((x, j) => (j === i ? novo : x)))}
+              aoTirar={horarios.length > 1 ? () => setHorarios(horarios.filter((_, j) => j !== i)) : undefined}
+            />
+          ))}
+        </View>
+        {horarios.length < 8 ? (
+          <BotaoGrande
+            label="Outro horário"
+            variante="secundario"
+            icone={<Plus size={22} color={COR} />}
+            onPress={() => setHorarios([...horarios, '12:00'])}
+          />
+        ) : null}
+        <Aviso texto={erros.horarios ?? null} />
+      </View>
+
+      <View style={styles.grupo}>
+        <Texto variante="destaque">Em que dias?</Texto>
+        <Opcoes
+          cor={COR}
+          opcoes={[
+            { valor: 'todos', rotulo: 'Todos os dias' },
+            { valor: 'alguns', rotulo: 'Alguns dias' },
+          ]}
+          marcadas={[todosOsDias ? 'todos' : 'alguns']}
+          aoTocar={(v) => setTodosOsDias(v === 'todos')}
+        />
+        {todosOsDias ? null : (
+          <Opcoes
+            multipla
+            cor={COR}
+            opcoes={DIAS_CURTOS.map((rotulo, i) => ({ valor: i + 1, rotulo }))}
+            marcadas={dias}
+            aoTocar={(d) => setDias(dias.includes(d) ? dias.filter((x) => x !== d) : [...dias, d])}
+          />
+        )}
+        <Aviso texto={erros.dias ?? null} />
+      </View>
+
+      <View style={styles.grupo}>
+        <Texto variante="destaque">Até quando?</Texto>
+        <Opcoes
+          cor={COR}
+          opcoes={[
+            { valor: 'continuo', rotulo: 'Uso contínuo' },
+            { valor: 'dias', rotulo: 'Por alguns dias' },
+          ]}
+          marcadas={[continuo ? 'continuo' : 'dias']}
+          aoTocar={(v) => setContinuo(v === 'continuo')}
+        />
+        {continuo ? null : (
+          <Campo
+            rotulo="Por quantos dias?"
+            value={quantosDias}
+            onChangeText={setQuantosDias}
+            keyboardType="number-pad"
+            maxLength={3}
+            erro={erros.quantosDias}
+            ajuda={fim ? `Último dia: ${completa(fim)}` : undefined}
+          />
+        )}
+      </View>
+
+      {nome.trim() && qtd ? (
+        <Cartao corDestaque={COR}>
+          <Texto variante="pequeno" suave>Vai ficar assim</Texto>
+          <Texto variante="destaque">{nome.trim()}</Texto>
+          <Texto>{textoDose({ tipo, quantidade: qtd, massa_mg: mg, dosagem: null })}</Texto>
+          <Texto>{[...horarios].sort().join(', ')}</Texto>
+        </Cartao>
+      ) : null}
+
+      <Aviso texto={erro} />
+      <BotaoGrande label={enviando ? 'Salvando...' : 'Salvar remédio'} desabilitado={enviando} onPress={salvar} />
+      <BotaoGrande label="Cancelar" variante="secundario" onPress={aoCancelar} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  lista: { gap: espaco.medio },
-  linha: { flexDirection: 'row', gap: espaco.pequeno },
-  metade: { flex: 1 },
-  numero: { fontSize: 36, lineHeight: 48, fontWeight: '700', textAlign: 'center', color: cores.primaria },
+  form: { gap: espaco.grande },
+  grupo: { gap: espaco.pequeno },
+  horarios: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.pequeno },
 });

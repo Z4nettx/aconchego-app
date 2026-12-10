@@ -1,9 +1,10 @@
+import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Texto } from '@/components/Texto';
 import { ALVO_MINIMO, cores, espaco, raio } from '@/theme/tokens';
 
-type Opcao<T> = { valor: T; rotulo: string };
+type Opcao<T> = { valor: T; rotulo: string; Icone?: LucideIcon };
 
 type Props<T> = {
   opcoes: Opcao<T>[];
@@ -11,25 +12,26 @@ type Props<T> = {
   aoTocar: (valor: T) => void;
   /** Várias marcadas (caixas) ou só uma (rádio). */
   multipla?: boolean;
-  /** Lado a lado, para rótulos curtos como dias da semana. */
-  emLinha?: boolean;
+  /** Cor da opção marcada (a do módulo). */
+  cor?: string;
+  /** Duas por linha, para listas longas como categorias. */
+  colunas?: 1 | 2 | 'auto';
 };
 
-/** Botões grandes de escolha. A marcada tem fundo cheio e o texto "marcado" para o leitor. */
+/** Escolhas em pílulas. A marcada fica cheia na cor do módulo, com "marcado" para o leitor. */
 export function Opcoes<T extends string | number>({
   opcoes,
   marcadas,
   aoTocar,
   multipla = false,
-  emLinha = false,
+  cor = cores.primaria,
+  colunas = 'auto',
 }: Props<T>) {
   return (
-    <View
-      style={[styles.lista, emLinha && styles.linha]}
-      accessibilityRole={multipla ? undefined : 'radiogroup'}
-    >
+    <View style={styles.lista} accessibilityRole={multipla ? undefined : 'radiogroup'}>
       {opcoes.map((opcao) => {
         const marcada = marcadas.includes(opcao.valor);
+        const corTexto = marcada ? cores.textoSobrePrimaria : cores.texto;
         return (
           <Pressable
             key={String(opcao.valor)}
@@ -37,13 +39,16 @@ export function Opcoes<T extends string | number>({
             accessibilityState={{ checked: marcada }}
             accessibilityLabel={opcao.rotulo}
             onPress={() => aoTocar(opcao.valor)}
-            style={[styles.opcao, emLinha && styles.opcaoLinha, marcada && styles.marcada]}
+            style={[
+              styles.opcao,
+              colunas === 1 && styles.inteira,
+              colunas === 2 && styles.metade,
+              marcada && { backgroundColor: cor, borderColor: cor },
+            ]}
           >
-            <Texto
-              variante="destaque"
-              style={{ color: marcada ? cores.textoSobrePrimaria : cores.texto, textAlign: 'center' }}
-            >
-              {marcada && !emLinha ? `✓ ${opcao.rotulo}` : opcao.rotulo}
+            {opcao.Icone ? <opcao.Icone size={20} color={marcada ? corTexto : cor} strokeWidth={2.2} /> : null}
+            <Texto style={[styles.texto, { color: corTexto, fontWeight: marcada ? '700' : '500' }]}>
+              {opcao.rotulo}
             </Texto>
           </Pressable>
         );
@@ -53,17 +58,23 @@ export function Opcoes<T extends string | number>({
 }
 
 const styles = StyleSheet.create({
-  lista: { gap: espaco.pequeno },
-  linha: { flexDirection: 'row', flexWrap: 'wrap' },
+  lista: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.pequeno },
   opcao: {
-    minHeight: ALVO_MINIMO,
+    minHeight: ALVO_MINIMO - 4,
+    minWidth: ALVO_MINIMO,
+    flexGrow: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
+    gap: espaco.pequeno,
     paddingHorizontal: espaco.medio,
-    borderWidth: 2,
+    paddingVertical: espaco.pequeno,
+    borderWidth: 1.5,
     borderColor: cores.borda,
     borderRadius: raio,
     backgroundColor: cores.superficie,
   },
-  opcaoLinha: { minWidth: ALVO_MINIMO, flexGrow: 1 },
-  marcada: { backgroundColor: cores.primaria, borderColor: cores.primaria },
+  inteira: { flexBasis: '100%' },
+  metade: { flexBasis: '45%' },
+  texto: { textAlign: 'center', flexShrink: 1 },
 });

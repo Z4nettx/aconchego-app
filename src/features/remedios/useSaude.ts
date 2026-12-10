@@ -13,7 +13,7 @@ async function buscar(idosoId: string): Promise<Dados> {
   const [remedios, consultas, consentimento] = await Promise.all([
     supabase
       .from('medicamentos')
-      .select('id, idoso_id, nome, dosagem, instrucoes, horarios, dias_semana, inicio, fim, ativo')
+      .select('id, idoso_id, nome, tipo, quantidade, massa_mg, dosagem, instrucoes, horarios, dias_semana, inicio, fim, ativo')
       .eq('idoso_id', idosoId)
       .order('nome'),
     supabase

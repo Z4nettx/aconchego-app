@@ -14,7 +14,7 @@ export default function NovoRemedio() {
   const hoje = hojeIso();
 
   return (
-    <Tela>
+    <Tela titulo="Novo remédio" aoVoltar={() => router.back()}>
       <FormRemedio
         inicio={hoje}
         enviando={enviando}

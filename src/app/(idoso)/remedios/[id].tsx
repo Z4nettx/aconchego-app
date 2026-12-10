@@ -42,7 +42,7 @@ export default function AlterarRemedio() {
   };
 
   return (
-    <Tela>
+    <Tela titulo="Alterar remédio" aoVoltar={() => router.back()}>
       <FormRemedio
         inicio={remedio.inicio}
         inicial={remedio}

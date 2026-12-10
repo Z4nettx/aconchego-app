@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 
 import { paraBanco, type Categoria, type Fatura } from './organizar';
 
-const COLUNAS = 'id, descricao, categoria, valor, vencimento, recorrente, codigo_pagamento, pago_em';
+const COLUNAS = 'id, descricao, categoria, valor, vencimento, recorrente, pago_em';
 
 export type ValoresFatura = {
   descricao: string;
@@ -14,7 +14,6 @@ export type ValoresFatura = {
   centavos: number;
   vencimento: string;
   recorrente: boolean;
-  codigo_pagamento: string | null;
 };
 
 type Resultado = { erro: string | null };

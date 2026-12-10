@@ -13,7 +13,7 @@ export default function NovaConta() {
   const [erro, setErro] = useState<string | null>(null);
 
   return (
-    <Tela>
+    <Tela titulo="Nova conta" aoVoltar={() => router.back()}>
       <FormFatura
         hoje={hojeIso()}
         enviando={enviando}

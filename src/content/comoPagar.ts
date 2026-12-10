@@ -18,7 +18,7 @@ export const PASSOS_COMO_PAGAR: { titulo: string; texto: string }[] = [
   {
     titulo: 'Cole o código',
     texto:
-      'Toque no campo do código, segure o dedo e escolha "Colar". Se a conta estiver salva aqui no Aconchego, use o botão "Copiar código" dela antes.',
+      'Toque no campo do código, segure o dedo e escolha "Colar".',
   },
   {
     titulo: 'Confira antes de confirmar',

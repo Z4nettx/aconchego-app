@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { CalendarDays, Droplets, LayoutList, Package, Pill, Plus, Stethoscope } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -7,14 +8,17 @@ import { TelaComAbas } from '@/components/Abas';
 import { BotaoGrande } from '@/components/BotaoGrande';
 import { Calendario } from '@/components/Calendario';
 import { Cartao } from '@/components/Cartao';
+import { IconeRedondo } from '@/components/IconeRedondo';
 import { CartaoToque } from '@/components/CartaoToque';
 import { Selo } from '@/components/Selo';
 import { Texto } from '@/components/Texto';
+import { TituloSecao } from '@/components/TituloSecao';
 import {
   dosesDoDia,
   eventosDoDia,
   LEGENDA_SAUDE,
   marcasDeSaude,
+  textoDose,
   textoDosDias,
   type Consulta,
   type Medicamento,
@@ -22,7 +26,10 @@ import {
 import { useSaude } from '@/features/remedios/useSaude';
 import { useSessao } from '@/features/sessao/SessaoProvider';
 import { completa, curta, horaCurta, hojeIso, mesDe, porExtenso } from '@/lib/datas';
-import { cores, espaco } from '@/theme/tokens';
+import { cores, espaco, modulos } from '@/theme/tokens';
+
+const { cor: COR, fundo: FUNDO } = modulos.remedios;
+const ICONE_TIPO = { comprimido: Pill, gotas: Droplets, po: Package } as const;
 
 const abrirRemedio = (m: Medicamento) => router.push({ pathname: '/remedios/[id]', params: { id: m.id } });
 const abrirConsulta = (c: Consulta) =>
@@ -50,20 +57,25 @@ export default function Remedios() {
   // RN-55: sem consentimento de saúde, o módulo explica e oferece ativar.
   const desligado =
     dados && !dados.consentido ? (
-      <Cartao destaque>
+      <Cartao corDestaque={COR}>
         <Texto variante="destaque">Remédios e consultas estão desligados</Texto>
         <Texto>
           No cadastro, você preferiu não guardar dados de saúde. Para usar esta parte, o Aconchego
           precisa guardar os seus remédios e consultas, e quem cuida de você vai poder ver.
         </Texto>
-        <BotaoGrande label="Concordo, ligar remédios" onPress={() => void ativarSaude()} />
+        <BotaoGrande cor={COR} label="Concordo, ligar remédios" onPress={() => void ativarSaude()} />
         <Aviso texto={erro} />
       </Cartao>
     ) : null;
 
   const visaoGeral = (
     <>
-      <Texto variante="destaque">Hoje é {porExtenso(hoje)}</Texto>
+      <View style={styles.hoje}>
+        <CalendarDays size={22} color={COR} />
+        <Texto variante="destaque" style={{ color: COR, flex: 1 }}>
+          Hoje é {porExtenso(hoje)}
+        </Texto>
+      </View>
       {carregando}
       {desligado}
       {dados?.consentido ? (
@@ -85,10 +97,13 @@ export default function Remedios() {
             selecionado={dia}
             aoEscolher={setDia}
             hoje={hoje}
+            cor={COR}
             legenda={Object.values(LEGENDA_SAUDE)}
           />
           <DoDia medicamentos={dados.medicamentos} consultas={dados.consultas} dia={dia} hoje={hoje} />
           <BotaoGrande
+            cor={COR}
+            icone={<Stethoscope size={22} color={cores.textoSobrePrimaria} />}
             label="Adicionar consulta"
             onPress={() => router.push({ pathname: '/remedios/consulta/nova', params: { data: dia } })}
           />
@@ -101,10 +116,11 @@ export default function Remedios() {
   return (
     <TelaComAbas
       titulo="Remédios"
+      cor={COR}
       aoVoltar={() => router.back()}
       paginas={[
-        { titulo: 'Visão geral', conteudo: visaoGeral },
-        { titulo: 'Calendário', conteudo: calendario },
+        { titulo: 'Visão geral', Icone: LayoutList, conteudo: visaoGeral },
+        { titulo: 'Calendário', Icone: CalendarDays, conteudo: calendario },
       ]}
     />
   );
@@ -117,56 +133,64 @@ function VisaoGeral({ medicamentos, hoje }: { medicamentos: Medicamento[]; hoje:
 
   return (
     <>
-      <Texto variante="destaque" accessibilityRole="header">
-        Remédios de hoje
-      </Texto>
+      <TituloSecao
+        titulo="Remédios de hoje"
+        cor={COR}
+        acao={{ rotulo: 'Adicionar remédio', Icone: Plus, aoTocar: () => router.push('/remedios/novo') }}
+      />
       {doses.length === 0 ? <Texto suave>Nenhum remédio para hoje.</Texto> : null}
-      {doses.map(({ hora, medicamento: m }) => (
-        <CartaoToque
-          key={`${m.id}-${hora}`}
-          rotulo={`${hora}, ${m.nome}, ${m.dosagem}${m.instrucoes ? `, ${m.instrucoes}` : ''}. Toque para alterar.`}
-          onPress={() => abrirRemedio(m)}
-        >
-          <View style={styles.linha}>
-            <Texto variante="titulo" style={styles.hora}>
-              {hora}
-            </Texto>
-            <View style={styles.flex}>
-              <Texto variante="destaque">{m.nome}</Texto>
-              <Texto>{m.dosagem}</Texto>
-              {m.instrucoes ? <Texto suave>{m.instrucoes}</Texto> : null}
+      {doses.map(({ hora, medicamento: m }) => {
+        const dose = textoDose(m);
+        const Icone = m.tipo ? ICONE_TIPO[m.tipo] : Pill;
+        return (
+          <CartaoToque
+            key={`${m.id}-${hora}`}
+            rotulo={`${hora}, ${m.nome}, ${dose}${m.instrucoes ? `, ${m.instrucoes}` : ''}. Toque para alterar.`}
+            onPress={() => abrirRemedio(m)}
+          >
+            <View style={styles.linha}>
+              <IconeRedondo Icone={Icone} cor={COR} fundo={FUNDO} />
+              <View style={styles.flex}>
+                <Texto variante="destaque" style={{ fontWeight: '700' }}>
+                  {m.nome}
+                </Texto>
+                {dose ? <Texto suave>{dose}</Texto> : null}
+                {m.instrucoes ? <Texto variante="pequeno" suave>{m.instrucoes}</Texto> : null}
+              </View>
+              <View style={styles.hora}>
+                <Texto variante="destaque" style={{ color: COR, fontWeight: '700' }}>
+                  {hora}
+                </Texto>
+              </View>
             </View>
-          </View>
-        </CartaoToque>
-      ))}
-      <BotaoGrande label="Adicionar remédio" onPress={() => router.push('/remedios/novo')} />
+          </CartaoToque>
+        );
+      })}
 
       {ativos.length ? (
-        <Texto variante="destaque" accessibilityRole="header">
-          Todos os seus remédios
-        </Texto>
+        <TituloSecao titulo="Todos os seus remédios" cor={COR} />
       ) : null}
       {ativos.map((m) => (
         <CartaoToque
           key={m.id}
-          rotulo={`${m.nome}, ${m.dosagem}, ${textoDosDias(m.dias_semana)}, ${m.horarios.map(horaCurta).join(', ')}. Toque para alterar.`}
+          rotulo={`${m.nome}, ${textoDose(m)}, ${textoDosDias(m.dias_semana)}, ${m.horarios.map(horaCurta).join(', ')}. Toque para alterar.`}
           onPress={() => abrirRemedio(m)}
         >
-          <Texto variante="destaque">{m.nome}</Texto>
-          <Texto>
+          <Texto variante="destaque" style={{ fontWeight: '700' }}>
+            {m.nome}
+          </Texto>
+          <Texto suave>
             {textoDosDias(m.dias_semana)}: {m.horarios.map(horaCurta).join(', ')}
           </Texto>
-          <Texto suave>{m.fim ? `Até ${completa(m.fim)}` : 'Uso contínuo'}</Texto>
-          {m.inicio > hoje ? <Selo texto={`Começa em ${curta(m.inicio)}`} /> : null}
-          {m.fim && m.fim < hoje ? <Selo texto="Já terminou" /> : null}
+          <Texto variante="pequeno" suave>{m.fim ? `Até ${completa(m.fim)}` : 'Uso contínuo'}</Texto>
+          {m.inicio > hoje ? <Selo cor={COR} texto={`Começa em ${curta(m.inicio)}`} /> : null}
+          {m.fim && m.fim < hoje ? <Selo cor={COR} texto="Já terminou" /> : null}
         </CartaoToque>
       ))}
 
       {parados.length ? (
         <>
-          <Texto variante="destaque" accessibilityRole="header">
-            Remédios parados
-          </Texto>
+          <TituloSecao titulo="Remédios parados" cor={COR} />
           {parados.map((m) => (
             <CartaoToque key={m.id} rotulo={`${m.nome}, parado.`} onPress={() => abrirRemedio(m)}>
               <Texto suave>{m.nome}</Texto>
@@ -202,9 +226,9 @@ function DoDia({
             key={e.consulta.id}
             rotulo={`Consulta às ${horaCurta(e.consulta.hora)} com ${e.consulta.com_quem}${e.consulta.local ? `, em ${e.consulta.local}` : ''}. Toque para alterar.`}
             onPress={() => abrirConsulta(e.consulta)}
-            destaque
+            corDestaque={COR}
           >
-            <Selo texto="Consulta" />
+            <Selo cor={COR} texto="Consulta" />
             <Texto variante="destaque">
               {horaCurta(e.consulta.hora)}, {e.consulta.com_quem}
             </Texto>
@@ -230,9 +254,7 @@ function ProximasConsultas({ consultas, hoje }: { consultas: Consulta[]; hoje: s
   if (!proximas.length) return null;
   return (
     <>
-      <Texto variante="destaque" accessibilityRole="header">
-        Próximas consultas
-      </Texto>
+      <TituloSecao titulo="Próximas consultas" cor={COR} />
       {proximas.map((c) => (
         <CartaoToque
           key={c.id}
@@ -250,7 +272,8 @@ function ProximasConsultas({ consultas, hoje }: { consultas: Consulta[]; hoje: s
 }
 
 const styles = StyleSheet.create({
-  linha: { flexDirection: 'row', gap: espaco.medio, alignItems: 'flex-start' },
-  hora: { color: cores.primaria, minWidth: 88 },
-  flex: { flex: 1, gap: 4 },
+  hoje: { flexDirection: 'row', alignItems: 'center', gap: espaco.pequeno },
+  linha: { flexDirection: 'row', gap: espaco.medio, alignItems: 'center' },
+  hora: { paddingHorizontal: espaco.pequeno + 2, paddingVertical: 4, borderRadius: 12, backgroundColor: FUNDO },
+  flex: { flex: 1, gap: 2 },
 });

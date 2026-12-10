@@ -36,7 +36,7 @@ export default function AlterarConsulta() {
   }
 
   return (
-    <Tela>
+    <Tela titulo="Alterar consulta" aoVoltar={() => router.back()}>
       <FormConsulta
         hoje={hojeIso()}
         inicial={consulta}

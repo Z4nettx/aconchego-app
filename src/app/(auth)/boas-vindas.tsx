@@ -20,13 +20,6 @@ export default function BoasVindas() {
       <BotaoGrande label="Sou eu quem vai usar" onPress={() => comecar('idoso')} />
       <BotaoGrande label="Vou cuidar de alguém" onPress={() => comecar('responsavel')} />
       <BotaoGrande label="Já tenho conta" variante="secundario" onPress={() => router.push('/entrar')} />
-      {__DEV__ ? (
-        <BotaoGrande
-          label="Ver componentes"
-          variante="secundario"
-          onPress={() => router.push('/amostra')}
-        />
-      ) : null}
     </Tela>
   );
 }

@@ -1,4 +1,3 @@
-import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -21,7 +20,11 @@ import {
 } from '@/features/contas/organizar';
 import { alterarFatura, buscarFatura, excluirFatura, marcarPaga } from '@/features/contas/useFaturas';
 import { completa, hojeIso } from '@/lib/datas';
-import { cores } from '@/theme/tokens';
+import { ICONE_CATEGORIA } from '@/features/contas/icones';
+import { IconeRedondo } from '@/components/IconeRedondo';
+import { cores, modulos } from '@/theme/tokens';
+
+const { cor: COR, fundo: FUNDO } = modulos.contas;
 
 type Confirmacao = 'pagar' | 'excluir' | null;
 
@@ -32,7 +35,6 @@ export default function DetalheConta() {
   const [editando, setEditando] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [confirmar, setConfirmar] = useState<Confirmacao>(null);
-  const [copiado, setCopiado] = useState(false);
   const hoje = hojeIso();
 
   const carregar = useCallback(async () => {
@@ -58,7 +60,7 @@ export default function DetalheConta() {
 
   if (editando) {
     return (
-      <Tela>
+      <Tela titulo="Alterar conta" aoVoltar={() => setEditando(false)}>
         <FormFatura
           hoje={hoje}
           inicial={fatura}
@@ -90,8 +92,9 @@ export default function DetalheConta() {
   };
 
   return (
-    <Tela titulo={fatura.descricao}>
-      <Cartao destaque={s !== 'paga'}>
+    <Tela titulo={fatura.descricao} aoVoltar={() => router.back()}>
+      <Cartao corDestaque={s === 'vencida' ? cores.perigo : s !== 'paga' ? COR : undefined}>
+        <IconeRedondo Icone={ICONE_CATEGORIA[fatura.categoria]} cor={COR} fundo={FUNDO} />
         <Texto variante="titulo">{reais(centavos(fatura.valor))}</Texto>
         <Texto
           variante="destaque"
@@ -105,30 +108,9 @@ export default function DetalheConta() {
         {s === 'paga' ? <Selo texto="Paga" tom="sucesso" /> : null}
       </Cartao>
 
-      {fatura.codigo_pagamento ? (
-        <Cartao>
-          <Texto variante="destaque">Código para pagar</Texto>
-          <Texto selectable>{fatura.codigo_pagamento}</Texto>
-          {/* RN-27: copiar com um toque, com confirmação. */}
-          <BotaoGrande
-            label={copiado ? 'Código copiado' : 'Copiar código'}
-            onPress={async () => {
-              await Clipboard.setStringAsync(fatura.codigo_pagamento ?? '');
-              setCopiado(true);
-            }}
-          />
-          {copiado ? (
-            <Texto accessibilityLiveRegion="polite">
-              Agora abra o aplicativo do seu banco e cole o código.
-            </Texto>
-          ) : null}
-        </Cartao>
-      ) : null}
-
       <Aviso texto={erro} />
-      {s !== 'paga' ? <BotaoGrande label="Marcar como paga" onPress={() => setConfirmar('pagar')} /> : null}
-      <BotaoGrande label="Alterar esta conta" variante="secundario" onPress={() => setEditando(true)} />
-      <BotaoGrande label="Voltar" variante="secundario" onPress={() => router.back()} />
+      {s !== 'paga' ? <BotaoGrande cor={COR} label="Marcar como paga" onPress={() => setConfirmar('pagar')} /> : null}
+      <BotaoGrande cor={COR} label="Alterar esta conta" variante="secundario" onPress={() => setEditando(true)} />
       <BotaoGrande label="Excluir esta conta" variante="perigo" onPress={() => setConfirmar('excluir')} />
 
       <Texto suave>{AVISO_GOLPE}</Texto>

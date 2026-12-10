@@ -1,23 +1,34 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { cores, espaco, raio } from '@/theme/tokens';
+import { cores, espaco, raio, sombra } from '@/theme/tokens';
 
-type Props = { children: ReactNode; destaque?: boolean };
+type Props = {
+  children: ReactNode;
+  /** Borda na cor indicada (a do módulo, por exemplo). */
+  corDestaque?: string;
+  destaque?: boolean;
+  style?: ViewStyle;
+};
 
-/** Bloco de conteúdo com fundo branco. `destaque` usa a borda na cor principal. */
-export function Cartao({ children, destaque = false }: Props) {
-  return <View style={[styles.cartao, destaque && styles.destaque]}>{children}</View>;
+/** Bloco de conteúdo branco, com sombra leve. `destaque` usa a borda na cor principal. */
+export function Cartao({ children, destaque = false, corDestaque, style }: Props) {
+  const cor = corDestaque ?? (destaque ? cores.primaria : null);
+  return (
+    <View style={[styles.cartao, cor ? { borderColor: cor, borderWidth: 2 } : null, style]}>
+      {children}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   cartao: {
-    gap: espaco.medio,
-    padding: espaco.grande,
-    borderWidth: 2,
-    borderColor: cores.borda,
+    gap: espaco.pequeno,
+    padding: espaco.medio,
+    borderWidth: 1,
+    borderColor: cores.bordaLeve,
     borderRadius: raio,
     backgroundColor: cores.superficie,
+    ...sombra,
   },
-  destaque: { borderColor: cores.primaria, borderWidth: 3 },
 });

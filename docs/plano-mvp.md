@@ -579,10 +579,10 @@ depois dos testes locais):
 | Abas com `ScrollView` horizontal paginado, sem biblioteca de pager | Nenhuma está instalada, e o `ScrollView` com `pagingEnabled` do React Native resolve duas ou três páginas. As abas visíveis cumprem a RNF-04 |
 | Calendário de mês próprio (`src/components/Calendario.tsx`), reaproveitado como seletor de data nos formulários | Não há seletor de data instalado; um componente só serve aos dois calendários e aos campos de data |
 | Nome do dia e do mês por tabela própria em português, sem `Intl` | Evita depender do suporte de `Intl` do Hermes no Android |
-| Formulários de um campo por passo, com o componente `Passos` | RN-13; o mesmo componente serve a remédio, consulta e conta |
+| ~~Formulários de um campo por passo, com o componente `Passos`~~ (substituído na revisão visual: uma tela só, RN-76) | RN-13; o mesmo componente serve a remédio, consulta e conta |
 | Legenda do calendário de pagamentos por situação (Vencida, A pagar, Paga), não por categoria | Oito cores de categoria com contraste 7:1 sobre o fundo não existem; situação é o que o idoso precisa ver no mês |
 | Conta recorrente: ao marcar como paga, a função `marcar_fatura_paga` cria a do mês seguinte | RN-22 numa transação só, com o ajuste de dia 31 feito no banco |
-| `expo-clipboard` para "Copiar código" (RN-27) | Módulo do Expo; exige prebuild e compilação, que já acontecem nesta build |
+| ~~`expo-clipboard` para "Copiar código" (RN-27)~~ (retirado na revisão visual, sem código de pagamento) | Módulo do Expo; exige prebuild e compilação, que já acontecem nesta build |
 | Forma de pagamento sai da fatura | O guia "Como pagar" ficou único (RN-25, RN-74); o campo não serviria a nada |
 
 **Schema da 2A:** `medicamentos` como no contrato da 2B abaixo, sem `doses`,
@@ -593,6 +593,21 @@ categoria_fatura, valor numeric(10,2) > 0, vencimento date, recorrente boolean,
 codigo_pagamento text, pago_em timestamptz, criado_em)`. RLS: `medicamentos` e
 `consultas` para o idoso e cuidadores ativos, escrita só com consentimento de saúde;
 `faturas` só para o idoso dono, sem nenhuma policy para o cuidador (RN-24).
+
+**Revisão visual da 2A (2026-12-09, pedido do Eduardo).** Grade 2x2 com ícone e cor
+por módulo (RN-67), abas como títulos num trilho com pílula deslizante, copiando o
+componente `Abas` do ZanettiHub (RN-68), engrenagem no canto superior direito, letra
+padrão menor com Diminuir e Aumentar (RNF-01), formulários numa tela só com o
+teclado (RN-76), remédio com tipo, quantidade e mg (RN-13) e categoria Mercado
+(RN-73). Decisões: ícones com `lucide-react-native` + `react-native-svg` (o mesmo do
+ZanettiHub); horário pelo relógio do Android com
+`@react-native-community/datetimepicker` (biblioteca da lista do Expo, exige
+compilação); data pelo calendário próprio, que já existe; pó contado em medidas;
+1000 mg mostrado como 1 g; sai o código de pagamento e o `expo-clipboard`. Migration
+`20261211000200_remedio_tipo_e_mercado.sql`. Remédios antigos sem tipo continuam
+mostrando o texto de `dosagem`. Nos testes, `lucide-react-native` (só ESM) é trocado
+por ícones vazios em `__mocks__/`; vermelho de perigo e rosa do Responsável
+escureceram para fechar 7:1 sobre os fundos claros.
 
 **Tasks da 2A**
 
@@ -637,7 +652,7 @@ semana, histórico de adesão com gráfico, iOS (o código não bloqueia, mas n�
 | Fila de doses própria no `AsyncStorage`, sem TanStack Query | Só a marcação de dose precisa funcionar sem internet nesta fase (RNF-10). Uma fila de um tipo só cabe em um arquivo e se testa sem mock de biblioteca. TanStack volta a ser avaliado se a fase 3 precisar de outra mutação offline |
 | "Tomei" e "Lembrar em 10 min" respondidos sem abrir o app, por `expo-task-manager` + `Notifications.registerTaskAsync` | O `.d.ts` instalado diz que, só no Android, a tarefa roda no toque de ação com o app em segundo plano ou fechado. É dependência nativa nova: exige `npx expo install expo-task-manager` e nova compilação. Plano B na task 2.2.3 |
 | Fuso do idoso em `profiles.fuso`, padrão `America/Sao_Paulo` | O job de `nao_confirmada` roda no servidor em UTC e precisa saber que "08:00" é 08:00 de onde o idoso está. O app grava o fuso do aparelho ao abrir |
-| Horário escolhido com botões de mais e menos (hora de 1 em 1, minuto de 5 em 5), sem seletor nativo | Nenhum seletor de data está instalado, e o seletor de relógio do Android é difícil para o idoso. Botões grandes de 56pt seguem RNF-01 |
+| ~~Horário escolhido com botões de mais e menos~~ (substituído na revisão visual da 2A: relógio do Android ao tocar no horário, a pedido do Eduardo) | O seletor nativo deixa escolher qualquer minuto sem tocar várias vezes |
 | Fim do remédio como "Uso contínuo" ou "Por quantos dias" | Mais fácil que escolher data no calendário; o app calcula `fim` |
 
 **Schema da fase 2 (contrato)**

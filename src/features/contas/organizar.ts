@@ -8,6 +8,7 @@ export type Categoria =
   | 'gas'
   | 'telefone_internet'
   | 'cartao'
+  | 'mercado'
   | 'moradia'
   | 'saude'
   | 'outros';
@@ -19,6 +20,7 @@ export const CATEGORIAS: { valor: Categoria; rotulo: string }[] = [
   { valor: 'gas', rotulo: 'Gás' },
   { valor: 'telefone_internet', rotulo: 'Telefone e internet' },
   { valor: 'cartao', rotulo: 'Cartão de crédito' },
+  { valor: 'mercado', rotulo: 'Mercado' },
   { valor: 'moradia', rotulo: 'Moradia (aluguel, condomínio, IPTU)' },
   { valor: 'saude', rotulo: 'Saúde (plano, farmácia)' },
   { valor: 'outros', rotulo: 'Outros' },
@@ -35,7 +37,6 @@ export type Fatura = {
   valor: number | string;
   vencimento: string;
   recorrente: boolean;
-  codigo_pagamento: string | null;
   pago_em: string | null;
 };
 

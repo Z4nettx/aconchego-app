@@ -29,7 +29,7 @@ export async function mudarAtivo(id: string, ativo: boolean) {
 export async function buscarRemedio(id: string) {
   const { data, error } = await supabase
     .from('medicamentos')
-    .select('id, idoso_id, nome, dosagem, instrucoes, horarios, dias_semana, inicio, fim, ativo')
+    .select('id, idoso_id, nome, tipo, quantidade, massa_mg, dosagem, instrucoes, horarios, dias_semana, inicio, fim, ativo')
     .eq('id', id)
     .maybeSingle();
   return { remedio: data as Medicamento | null, ...resultado(error) };

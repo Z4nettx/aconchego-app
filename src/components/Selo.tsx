@@ -3,14 +3,16 @@ import { StyleSheet, View } from 'react-native';
 import { Texto } from '@/components/Texto';
 import { cores, espaco } from '@/theme/tokens';
 
-type Props = { texto: string; tom?: 'sucesso' | 'espera' };
+type Props = { texto: string; tom?: 'sucesso' | 'espera'; cor?: string };
 
 /** Etiqueta curta de situação, sempre com texto (a cor sozinha não informa). */
-export function Selo({ texto, tom = 'espera' }: Props) {
+export function Selo({ texto, tom = 'espera', cor = cores.primaria }: Props) {
   const sucesso = tom === 'sucesso';
   return (
-    <View style={[styles.selo, sucesso ? styles.sucesso : styles.espera]}>
-      <Texto style={{ color: sucesso ? cores.textoSobreSucesso : cores.primaria }}>{texto}</Texto>
+    <View style={[styles.selo, sucesso ? styles.sucesso : [styles.espera, { borderColor: cor }]]}>
+      <Texto variante="pequeno" style={{ color: sucesso ? cores.textoSobreSucesso : cor, fontWeight: '700' }}>
+        {texto}
+      </Texto>
     </View>
   );
 }
@@ -18,11 +20,11 @@ export function Selo({ texto, tom = 'espera' }: Props) {
 const styles = StyleSheet.create({
   selo: {
     alignSelf: 'flex-start',
-    paddingHorizontal: espaco.medio,
-    paddingVertical: espaco.pequeno / 2,
+    paddingHorizontal: espaco.medio - 4,
+    paddingVertical: 3,
     borderRadius: 999,
-    borderWidth: 2,
+    borderWidth: 1.5,
   },
   sucesso: { backgroundColor: cores.sucesso, borderColor: cores.sucesso },
-  espera: { backgroundColor: cores.fundo, borderColor: cores.primaria },
+  espera: { backgroundColor: cores.superficie },
 });
