@@ -4,7 +4,8 @@ import { StyleSheet, TextInput, View, type TextInputInstance, type TextInputProp
 import { Texto } from '@/components/Texto';
 import { multiplicadorMaximoDoSistema } from '@/features/preferencias/tamanhoFonte';
 import { useTamanhoFonte } from '@/features/preferencias/TamanhoFonteContext';
-import { ALVO_MINIMO, cores, espaco, fonte, raio } from '@/theme/tokens';
+import { useCorDoModulo } from '@/theme/CorDoModulo';
+import { ALVO_MINIMO, cores, espaco, FAMILIA, fonte, raio } from '@/theme/tokens';
 
 type Props = Omit<TextInputProps, 'style' | 'ref'> & {
   /** Obrigatório: todo campo tem o nome escrito na tela, e não só um texto fantasma. */
@@ -19,6 +20,7 @@ type Props = Omit<TextInputProps, 'style' | 'ref'> & {
 export function Campo({ rotulo, ajuda, erro, ref, ...resto }: Props) {
   const { multiplicador, nivel } = useTamanhoFonte();
   const [focado, setFocado] = useState(false);
+  const { cor } = useCorDoModulo();
 
   return (
     <View style={styles.grupo}>
@@ -43,7 +45,7 @@ export function Campo({ rotulo, ajuda, erro, ref, ...resto }: Props) {
           styles.campo,
           { fontSize: fonte.corpo * multiplicador },
           resto.multiline && styles.multilinha,
-          focado && { borderColor: cores.primaria },
+          focado && { borderColor: cor, borderWidth: 3 },
           erro ? { borderColor: cores.perigo } : null,
         ]}
       />
@@ -65,6 +67,7 @@ const styles = StyleSheet.create({
     borderRadius: raio - 6,
     paddingHorizontal: espaco.medio,
     color: cores.texto,
+    fontFamily: FAMILIA,
     backgroundColor: cores.superficie,
   },
   multilinha: { minHeight: ALVO_MINIMO * 1.6, paddingTop: espaco.medio, textAlignVertical: 'top' },

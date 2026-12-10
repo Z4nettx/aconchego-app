@@ -1,4 +1,6 @@
 import {
+  resumoDoDia,
+  textoResumo,
   formatarMassa,
   textoDose,
   dosesDoDia,
@@ -94,5 +96,18 @@ describe('agenda de saúde', () => {
     expect(textoDose(remedio({ tipo: 'gotas', quantidade: 10, massa_mg: null }))).toBe('10 gotas');
     expect(textoDose(remedio({ tipo: 'po', quantidade: 1, massa_mg: null }))).toBe('1 medida');
     expect(textoDose(remedio({ tipo: null, quantidade: null, dosagem: '1 colher' }))).toBe('1 colher');
+  });
+
+  it('resume o dia com consultas e doses', () => {
+    const consultas: Consulta[] = [
+      { id: 'c2', idoso_id: 'i1', data: '2026-12-10', hora: '15:00:00', com_quem: 'Dentista', local: null },
+      { id: 'c1', idoso_id: 'i1', data: '2026-12-10', hora: '09:00:00', com_quem: 'Cardiologista', local: null },
+    ];
+    const resumo = resumoDoDia([remedio({}), remedio({ id: 'm2', nome: 'B', horarios: ['12:00:00'] })], consultas, '2026-12-10');
+    expect(resumo.consultas.map((c) => c.id)).toEqual(['c1', 'c2']);
+    expect(resumo.doses.map((d) => d.hora)).toEqual(['08:00', '12:00', '20:00']);
+    expect(resumo.remedios).toBe(2);
+    expect(textoResumo(resumo)).toBe('2 consultas e 2 remédios');
+    expect(textoResumo(resumoDoDia([], [], '2026-12-10'))).toBe('Nenhuma consulta e nenhum remédio');
   });
 });

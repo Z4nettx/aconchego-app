@@ -1,6 +1,6 @@
 import type { Marca } from '@/components/Calendario';
 import { diaDaSemana, horaCurta } from '@/lib/datas';
-import { cores } from '@/theme/tokens';
+import { cores, modulos } from '@/theme/tokens';
 
 export type TipoRemedio = 'comprimido' | 'gotas' | 'po';
 
@@ -32,8 +32,8 @@ export type Consulta = {
 };
 
 export const LEGENDA_SAUDE = {
-  consulta: { cor: cores.primaria, texto: 'Consulta' },
-  inicio: { cor: cores.sucesso, texto: 'Começa um remédio' },
+  consulta: { cor: modulos.remedios.cor, texto: 'Consulta' },
+  inicio: { cor: cores.azulInicio, texto: 'Começa um remédio' },
   fim: { cor: cores.textoSuave, texto: 'Último dia de um remédio' },
 } as const satisfies Record<string, Marca>;
 
@@ -138,3 +138,29 @@ export const PERGUNTA_QUANTIDADE: Record<TipoRemedio, string> = {
   gotas: 'Quantas gotas por vez?',
   po: 'Quantas medidas por vez?',
 };
+
+export type ResumoDoDia = {
+  consultas: Consulta[];
+  doses: DoseDoDia[];
+  /** Quantos remédios diferentes há para tomar no dia. */
+  remedios: number;
+};
+
+/** O que um dia tem (RN-70): consultas por hora e cada dose com o horário. */
+export function resumoDoDia(medicamentos: Medicamento[], consultas: Consulta[], iso: string): ResumoDoDia {
+  const doses = dosesDoDia(medicamentos, iso);
+  return {
+    consultas: consultas.filter((c) => c.data === iso).sort((a, b) => a.hora.localeCompare(b.hora)),
+    doses,
+    remedios: new Set(doses.map((d) => d.medicamento.id)).size,
+  };
+}
+
+const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+
+/** "1 consulta e 2 remédios", "Nenhuma consulta e nenhum remédio". */
+export function textoResumo({ consultas, remedios }: ResumoDoDia): string {
+  const c = consultas.length ? plural(consultas.length, 'consulta', 'consultas') : 'Nenhuma consulta';
+  const r = remedios ? plural(remedios, 'remédio', 'remédios') : 'nenhum remédio';
+  return `${c} e ${r}`;
+}

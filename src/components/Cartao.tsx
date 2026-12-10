@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
+import { useCorDoModulo } from '@/theme/CorDoModulo';
 import { cores, espaco, raio, sombra } from '@/theme/tokens';
 
 type Props = {
@@ -13,7 +14,8 @@ type Props = {
 
 /** Bloco de conteúdo branco, com sombra leve. `destaque` usa a borda na cor principal. */
 export function Cartao({ children, destaque = false, corDestaque, style }: Props) {
-  const cor = corDestaque ?? (destaque ? cores.primaria : null);
+  const doModulo = useCorDoModulo().cor;
+  const cor = corDestaque ?? (destaque ? doModulo : null);
   return (
     <View style={[styles.cartao, cor ? { borderColor: cor, borderWidth: 2 } : null, style]}>
       {children}

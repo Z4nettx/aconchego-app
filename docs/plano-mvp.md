@@ -609,6 +609,17 @@ mostrando o texto de `dosagem`. Nos testes, `lucide-react-native` (só ESM) é t
 por ícones vazios em `__mocks__/`; vermelho de perigo e rosa do Responsável
 escureceram para fechar 7:1 sobre os fundos claros.
 
+**Segunda revisão da 2A (2026-12-09, pedido do Eduardo).** Poppins pelo plugin do
+`expo-font` (família `Poppins`, pesos 400 a 800 ligados ao `fontWeight` no Android) e
+mais negrito na hierarquia; cor do módulo por contexto (`src/theme/CorDoModulo.tsx`,
+com `_layout` em `remedios/` e `contas/`), para nenhum componente cair na cor terra
+dentro de um módulo; cartões de remédio com lápis e lixeira; excluir remédio liberado
+pela migration `20261212000100_excluir_remedio.sql` (RN-14 revisada, escolha do
+Eduardo: quando as doses chegarem na 2B, excluir apaga o histórico junto); Consultas
+de hoje com janela de detalhes e resumo do dia no calendário (RN-70); Configurações
+com botões de letra que crescem em altura, ícones de digital e sair. Amarelo de "a
+pagar" não chega a 3:1 sobre branco, então o ponto leva contorno escuro.
+
 **Tasks da 2A**
 
 - **2A.1 Banco.** Migration `20261211000100_modulos_idoso.sql` e teste

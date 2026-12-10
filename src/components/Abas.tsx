@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BotaoIcone } from '@/components/BotaoIcone';
 import { Texto } from '@/components/Texto';
+import { useCorDoModulo } from '@/theme/CorDoModulo';
 import { ALVO_MINIMO, cores, espaco, raio } from '@/theme/tokens';
 
 export type Pagina = {
@@ -26,8 +27,8 @@ export type Pagina = {
 
 type Props = {
   titulo: string;
-  /** Cor do módulo: pinta a pílula da parte atual. */
-  cor: string;
+  /** Cor da pílula; sem ela, a do módulo. */
+  cor?: string;
   paginas: Pagina[];
   aoVoltar: () => void;
 };
@@ -40,7 +41,9 @@ const FOLGA = 4;
  * partes são títulos num trilho, e uma pílula na cor do módulo marca a atual e desliza
  * junto com o dedo (acompanha a rolagem horizontal pelo driver nativo).
  */
-export function TelaComAbas({ titulo, cor, paginas, aoVoltar }: Props) {
+export function TelaComAbas({ titulo, cor: corPropria, paginas, aoVoltar }: Props) {
+  const doModulo = useCorDoModulo().cor;
+  const cor = corPropria ?? doModulo;
   const { width } = useWindowDimensions();
   const pager = useRef<ScrollViewInstance>(null);
   const [atual, setAtual] = useState(0);

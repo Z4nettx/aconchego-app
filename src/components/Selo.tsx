@@ -1,12 +1,15 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Texto } from '@/components/Texto';
+import { useCorDoModulo } from '@/theme/CorDoModulo';
 import { cores, espaco } from '@/theme/tokens';
 
 type Props = { texto: string; tom?: 'sucesso' | 'espera'; cor?: string };
 
 /** Etiqueta curta de situação, sempre com texto (a cor sozinha não informa). */
-export function Selo({ texto, tom = 'espera', cor = cores.primaria }: Props) {
+export function Selo({ texto, tom = 'espera', cor: corPropria }: Props) {
+  const doModulo = useCorDoModulo().cor;
+  const cor = corPropria ?? doModulo;
   const sucesso = tom === 'sucesso';
   return (
     <View style={[styles.selo, sucesso ? styles.sucesso : [styles.espera, { borderColor: cor }]]}>

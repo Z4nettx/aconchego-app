@@ -58,3 +58,9 @@ export async function buscarConsulta(id: string) {
     .maybeSingle();
   return { consulta: data as Consulta | null, ...resultado(error) };
 }
+
+/** RN-14 revisada: excluir de vez, depois da confirmação na tela. */
+export async function excluirRemedio(id: string) {
+  const { error } = await supabase.from('medicamentos').delete().eq('id', id);
+  return resultado(error);
+}

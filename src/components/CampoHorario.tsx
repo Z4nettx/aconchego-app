@@ -3,6 +3,7 @@ import { Clock, X } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Texto } from '@/components/Texto';
+import { useCorDoModulo } from '@/theme/CorDoModulo';
 import { ALVO_MINIMO, cores, espaco, raio } from '@/theme/tokens';
 
 type Props = {
@@ -19,7 +20,9 @@ type Props = {
 const dois = (n: number) => String(n).padStart(2, '0');
 
 /** Toque no horário para abrir o relógio do celular e escolher à vontade (RN-13). */
-export function CampoHorario({ valor, aoMudar, rotulo, cor = cores.primaria, aoTirar }: Props) {
+export function CampoHorario({ valor, aoMudar, rotulo, cor: corPropria, aoTirar }: Props) {
+  const doModulo = useCorDoModulo().cor;
+  const cor = corPropria ?? doModulo;
   const abrir = () => {
     const [hora, minuto] = valor.split(':').map(Number);
     const atual = new Date();

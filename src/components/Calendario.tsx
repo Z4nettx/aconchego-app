@@ -5,10 +5,16 @@ import { BotaoIcone } from '@/components/BotaoIcone';
 import { Cartao } from '@/components/Cartao';
 import { Texto } from '@/components/Texto';
 import { gradeDoMes, INICIAIS_DIA, mudarMes, NOMES_MES, tituloDoMes, type Mes } from '@/lib/datas';
+import { useCorDoModulo } from '@/theme/CorDoModulo';
 import { cores, espaco } from '@/theme/tokens';
 
 /** Marca de um dia: a cor desenha o ponto, o texto vai para o leitor de tela e a legenda. */
-export type Marca = { cor: string; texto: string };
+export type Marca = {
+  cor: string;
+  texto: string;
+  /** Borda escura para cor clara (amarelo) aparecer sobre o branco (3:1, RNF-03). */
+  contorno?: string;
+};
 
 type Props = {
   mes: Mes;
@@ -31,9 +37,11 @@ export function Calendario({
   selecionado,
   aoEscolher,
   hoje,
-  cor = cores.primaria,
+  cor: corPropria,
   legenda,
 }: Props) {
+  const doModulo = useCorDoModulo().cor;
+  const cor = corPropria ?? doModulo;
   const casas = gradeDoMes(mes);
 
   return (
@@ -92,7 +100,10 @@ export function Calendario({
               </View>
               <View style={styles.pontos}>
                 {doDia.slice(0, 3).map((m, j) => (
-                  <View key={j} style={[styles.ponto, { backgroundColor: m.cor }]} />
+                  <View
+                    key={j}
+                    style={[styles.ponto, { backgroundColor: m.cor }, m.contorno ? { borderWidth: 1.5, borderColor: m.contorno } : null]}
+                  />
                 ))}
               </View>
             </Pressable>
@@ -104,7 +115,13 @@ export function Calendario({
         <View style={styles.legenda}>
           {legenda.map((item) => (
             <View key={item.texto} style={styles.itemLegenda}>
-              <View style={[styles.pontoLegenda, { backgroundColor: item.cor }]} />
+              <View
+                style={[
+                  styles.pontoLegenda,
+                  { backgroundColor: item.cor },
+                  item.contorno ? { borderWidth: 2, borderColor: item.contorno } : null,
+                ]}
+              />
               <Texto variante="pequeno">{item.texto}</Texto>
             </View>
           ))}
@@ -135,7 +152,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   pontos: { flexDirection: 'row', gap: 3, height: 10, alignItems: 'center', marginTop: 2 },
-  ponto: { width: 7, height: 7, borderRadius: 4 },
+  ponto: { width: 9, height: 9, borderRadius: 5 },
   legenda: {
     flexDirection: 'row',
     flexWrap: 'wrap',

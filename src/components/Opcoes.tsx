@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Texto } from '@/components/Texto';
+import { useCorDoModulo } from '@/theme/CorDoModulo';
 import { ALVO_MINIMO, cores, espaco, raio } from '@/theme/tokens';
 
 type Opcao<T> = { valor: T; rotulo: string; Icone?: LucideIcon };
@@ -24,9 +25,11 @@ export function Opcoes<T extends string | number>({
   marcadas,
   aoTocar,
   multipla = false,
-  cor = cores.primaria,
+  cor: corPropria,
   colunas = 'auto',
 }: Props<T>) {
+  const doModulo = useCorDoModulo().cor;
+  const cor = corPropria ?? doModulo;
   return (
     <View style={styles.lista} accessibilityRole={multipla ? undefined : 'radiogroup'}>
       {opcoes.map((opcao) => {

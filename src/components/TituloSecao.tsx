@@ -2,20 +2,23 @@ import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Texto } from '@/components/Texto';
+import { useCorDoModulo } from '@/theme/CorDoModulo';
 import { ALVO_MINIMO, cores, espaco, raio } from '@/theme/tokens';
 
 type Acao = { rotulo: string; Icone: LucideIcon; aoTocar: () => void };
 
 type Props = {
   titulo: string;
-  /** Cor do módulo: pinta a ação. */
-  cor: string;
+  /** Cor da ação; sem ela, a do módulo. */
+  cor?: string;
   /** Botão curto ao lado do título (ex.: "Adicionar" em Remédios de hoje). */
   acao?: Acao;
 };
 
 /** Título de seção com uma ação opcional à direita. */
-export function TituloSecao({ titulo, cor, acao }: Props) {
+export function TituloSecao({ titulo, cor: corPropria, acao }: Props) {
+  const doModulo = useCorDoModulo().cor;
+  const cor = corPropria ?? doModulo;
   return (
     <View style={styles.linha}>
       <Texto variante="destaque" accessibilityRole="header" style={styles.titulo}>

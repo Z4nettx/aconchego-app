@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Texto } from '@/components/Texto';
+import { useCorDoModulo } from '@/theme/CorDoModulo';
 import { ALVO_MINIMO, cores, espaco, raio } from '@/theme/tokens';
 
 export type VarianteBotao = 'primario' | 'secundario' | 'perigo';
@@ -14,7 +15,7 @@ type Props = {
   /** Ícone opcional, mostrado ao lado do texto. Nunca substitui o rótulo. */
   icone?: ReactNode;
   desabilitado?: boolean;
-  /** Cor do módulo no lugar da cor principal (primário e secundário). */
+  /** Outra cor no lugar da cor do módulo (primário e secundário). */
   cor?: string;
   testID?: string;
 };
@@ -40,9 +41,11 @@ export function BotaoGrande({
   cor,
   testID,
 }: Props) {
-  const fundo = cor && variante === 'primario' ? cor : FUNDO[variante];
-  const corTexto = cor && variante === 'secundario' ? cor : COR_TEXTO[variante];
-  const borda = variante === 'secundario' ? (cor ?? cores.primaria) : fundo;
+  const doModulo = useCorDoModulo().cor;
+  const corFinal = cor ?? doModulo;
+  const fundo = variante === 'primario' ? corFinal : FUNDO[variante];
+  const corTexto = variante === 'secundario' ? corFinal : COR_TEXTO[variante];
+  const borda = variante === 'secundario' ? corFinal : fundo;
   return (
     <Pressable
       accessibilityRole="button"

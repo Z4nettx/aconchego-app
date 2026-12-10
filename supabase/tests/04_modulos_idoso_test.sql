@@ -50,8 +50,8 @@ select throws_ok($$
   values ('bbbbbbbb-0000-0000-0000-000000000001', 'X', '1', '{08:00}', '2026-12-10', '2026-12-01',
           'bbbbbbbb-0000-0000-0000-000000000001')
 $$, '23514', null, 'fim antes do início é recusado');
-select throws_ok($$delete from public.medicamentos$$, '42501', null,
-  'remédio não se apaga, se para');
+select ok(has_table_privilege('authenticated', 'public.medicamentos', 'delete'),
+  'remédio pode ser excluído (RN-14 revisada)');
 select lives_ok($$
   insert into public.consultas (id, idoso_id, data, hora, com_quem, atualizado_por)
   values ('dddddddd-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000001',

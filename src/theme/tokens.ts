@@ -20,6 +20,10 @@ export const cores = {
   sucesso: '#1B5E20',
   textoSobreSucesso: '#FFFFFF',
   sombra: '#5C4A3D',
+  /** Amarelo de "a pagar": só em ponto, sempre com contorno `duvidas.cor`. */
+  amarelo: '#F2B200',
+  /** Azul de "começa um remédio" no calendário. */
+  azulInicio: '#1A5290',
 } as const;
 
 /** Cor de cada módulo (RN-67): `cor` para ícone, texto e pílula; `fundo` para o círculo do ícone. */
@@ -46,6 +50,7 @@ export const paresDeContraste = [
   { nome: 'perigo sobre fundo', texto: cores.perigo, fundo: cores.fundo },
   { nome: 'perigo sobre fundo de perigo', texto: cores.perigo, fundo: cores.fundoPerigo },
   { nome: 'primária sobre fundo', texto: cores.primaria, fundo: cores.fundo },
+  { nome: 'azul de início sobre superfície', texto: cores.azulInicio, fundo: cores.superficie },
   ...Object.entries(modulos).flatMap(([nome, m]) => [
     { nome: `${nome} sobre superfície`, texto: m.cor, fundo: cores.superficie },
     { nome: `${nome} sobre o próprio fundo`, texto: m.cor, fundo: m.fundo },
@@ -54,6 +59,9 @@ export const paresDeContraste = [
 ] as const;
 
 export const CONTRASTE_MINIMO = 7;
+
+/** Poppins, embutida no app pelo plugin do expo-font (pesos 400 a 800). */
+export const FAMILIA = 'Poppins';
 
 /** RNF-01: tamanho padrão, multiplicado pela escolha da pessoa em Configurações. */
 export const fonte = {

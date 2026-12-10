@@ -1,6 +1,6 @@
 import type { Marca } from '@/components/Calendario';
 import { curta, diasEntre } from '@/lib/datas';
-import { cores } from '@/theme/tokens';
+import { cores, modulos } from '@/theme/tokens';
 
 export type Categoria =
   | 'agua'
@@ -122,7 +122,7 @@ export function organizar(faturas: Fatura[], hoje: string, ordem: Ordem): Organi
 
 export const LEGENDA_PAGAMENTOS = {
   vencida: { cor: cores.perigo, texto: 'Vencida' },
-  a_pagar: { cor: cores.primaria, texto: 'A pagar' },
+  a_pagar: { cor: cores.amarelo, contorno: modulos.duvidas.cor, texto: 'A pagar' },
   paga: { cor: cores.sucesso, texto: 'Paga' },
 } as const satisfies Record<string, Marca>;
 
