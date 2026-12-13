@@ -7,9 +7,14 @@ import { useTamanhoFonte } from '@/features/preferencias/TamanhoFonteContext';
 import { useCorDoModulo } from '@/theme/CorDoModulo';
 import { ALVO_MINIMO, cores, espaco, FAMILIA, fonte, raio } from '@/theme/tokens';
 
-type Props = Omit<TextInputProps, 'style' | 'ref'> & {
+type Props = Omit<TextInputProps, 'style' | 'ref' | 'placeholder'> & {
   /** Obrigatório: todo campo tem o nome escrito na tela, e não só um texto fantasma. */
   rotulo: string;
+  /**
+   * Obrigatório: o que fazer no campo, começando por um verbo ("Escreva o nome do
+   * remédio aqui"). Complementa o rótulo, nunca o substitui.
+   */
+  placeholder: string;
   /** Frase de ajuda abaixo do nome. */
   ajuda?: string;
   erro?: string | null;

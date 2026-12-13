@@ -38,6 +38,7 @@ export default function Entrar() {
     <Tela titulo="Entrar">
       <Campo
         rotulo="E-mail"
+        placeholder="Escreva o seu e-mail aqui"
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
@@ -47,6 +48,7 @@ export default function Entrar() {
       />
       <Campo
         rotulo="Senha"
+        placeholder="Digite a sua senha aqui"
         value={senha}
         onChangeText={setSenha}
         secureTextEntry={!mostrarSenha}

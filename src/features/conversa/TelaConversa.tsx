@@ -123,7 +123,7 @@ export function TelaConversa({ vinculoId, meuId, nome, aoVoltar }: Props) {
             <TextInput
               value={texto}
               onChangeText={setTexto}
-              placeholder="Escreva aqui"
+              placeholder="Escreva a sua mensagem aqui"
               placeholderTextColor={cores.textoSuave}
               accessibilityLabel={`Mensagem para ${nome}`}
               multiline

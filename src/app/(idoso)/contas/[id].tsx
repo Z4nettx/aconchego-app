@@ -1,3 +1,4 @@
+import { CircleCheck, Pencil, Trash2 } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -109,9 +110,9 @@ export default function DetalheConta() {
       </Cartao>
 
       <Aviso texto={erro} />
-      {s !== 'paga' ? <BotaoGrande cor={COR} label="Marcar como paga" onPress={() => setConfirmar('pagar')} /> : null}
-      <BotaoGrande cor={COR} label="Alterar esta conta" variante="secundario" onPress={() => setEditando(true)} />
-      <BotaoGrande label="Excluir esta conta" variante="perigo" onPress={() => setConfirmar('excluir')} />
+      {s !== 'paga' ? <BotaoGrande cor={COR} Icone={CircleCheck} label="Marcar como paga" onPress={() => setConfirmar('pagar')} /> : null}
+      <BotaoGrande cor={COR} Icone={Pencil} label="Alterar esta conta" variante="secundario" onPress={() => setEditando(true)} />
+      <BotaoGrande Icone={Trash2} label="Excluir esta conta" variante="perigo" onPress={() => setConfirmar('excluir')} />
 
       <Texto suave>{AVISO_GOLPE}</Texto>
 

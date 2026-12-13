@@ -60,8 +60,8 @@ export const paresDeContraste = [
 
 export const CONTRASTE_MINIMO = 7;
 
-/** Poppins, embutida no app pelo plugin do expo-font (pesos 400 a 800). */
-export const FAMILIA = 'Poppins';
+/** Inter, embutida no app pelo plugin do expo-font (pesos 400 a 800). */
+export const FAMILIA = 'Inter';
 
 /** RNF-01: tamanho padrão, multiplicado pela escolha da pessoa em Configurações. */
 export const fonte = {

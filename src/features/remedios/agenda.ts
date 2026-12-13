@@ -164,3 +164,26 @@ export function textoResumo({ consultas, remedios }: ResumoDoDia): string {
   const r = remedios ? plural(remedios, 'remédio', 'remédios') : 'nenhum remédio';
   return `${c} e ${r}`;
 }
+
+export type RemediosSeparados = {
+  /** Ativos e dentro do período: os que a pessoa toma agora. */
+  emUso: Medicamento[];
+  /** Ativos com início depois de hoje. */
+  vaoComecar: Medicamento[];
+  /** Ativos com fim antes de hoje: o tratamento acabou. */
+  terminaram: Medicamento[];
+  /** Parados pela pessoa ou pelo cuidador. */
+  parados: Medicamento[];
+};
+
+/** Separa a lista em grupos com nome, para "Todos os meus remédios". */
+export function separarRemedios(medicamentos: Medicamento[], hoje: string): RemediosSeparados {
+  const grupos: RemediosSeparados = { emUso: [], vaoComecar: [], terminaram: [], parados: [] };
+  for (const m of medicamentos) {
+    if (!m.ativo) grupos.parados.push(m);
+    else if (m.inicio > hoje) grupos.vaoComecar.push(m);
+    else if (m.fim && m.fim < hoje) grupos.terminaram.push(m);
+    else grupos.emUso.push(m);
+  }
+  return grupos;
+}

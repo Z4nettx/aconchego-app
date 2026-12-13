@@ -1,4 +1,4 @@
-import { BellRing } from 'lucide-react-native';
+import { BellRing, Send } from 'lucide-react-native';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -90,6 +90,7 @@ export function ModalAlerta({ visivel, aoFechar }: Props) {
                 </View>
                 <Campo
                   rotulo="Quer escrever mais alguma coisa? (opcional)"
+                  placeholder="Escreva a sua mensagem aqui, se quiser"
                   value={extra}
                   onChangeText={setExtra}
                   maxLength={LIMITE_TEXTO - 60}
@@ -97,7 +98,7 @@ export function ModalAlerta({ visivel, aoFechar }: Props) {
                 />
                 <Aviso texto={erro} />
                 <BotaoGrande
-                  label={enviando ? 'Enviando...' : 'Enviar para todos'}
+                  label={enviando ? 'Enviando...' : 'Enviar para todos'} Icone={Send}
                   variante="perigo"
                   icone={<BellRing size={24} color={cores.textoSobrePerigo} />}
                   desabilitado={enviando || !texto}

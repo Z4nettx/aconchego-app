@@ -1,13 +1,4 @@
-import {
-  CalendarDays,
-  CalendarRange,
-  Clock,
-  Droplets,
-  Info,
-  Package,
-  Pill,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { CalendarDays, CalendarRange, CirclePause, Clock, Droplets, Info, Package, Pencil, Pill, X, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -118,7 +109,7 @@ export function ModalRemedio({ remedio, hoje, aoAlterar, aoMudar, aoFechar }: Pr
                 <BotaoGrande label="Não, voltar" variante="secundario" onPress={() => setConfirmando(false)} />
               </View>
             ) : m.ativo ? (
-              <BotaoGrande label="Parar este remédio" variante="perigo" onPress={() => setConfirmando(true)} />
+              <BotaoGrande Icone={CirclePause} label="Parar este remédio" variante="perigo" onPress={() => setConfirmando(true)} />
             ) : (
               <BotaoGrande
                 label={enviando ? 'Salvando...' : 'Voltar a tomar'}
@@ -126,8 +117,8 @@ export function ModalRemedio({ remedio, hoje, aoAlterar, aoMudar, aoFechar }: Pr
                 onPress={() => void trocar()}
               />
             )}
-            <BotaoGrande label="Alterar este remédio" variante="secundario" onPress={() => aoAlterar(m)} />
-            <BotaoGrande label="Fechar" variante="secundario" onPress={fechar} />
+            <BotaoGrande Icone={Pencil} label="Alterar este remédio" variante="secundario" onPress={() => aoAlterar(m)} />
+            <BotaoGrande Icone={X} label="Fechar" variante="secundario" onPress={fechar} />
           </View>
         </ScrollView>
       </View>

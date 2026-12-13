@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, MapPin, Stethoscope, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, Clock, MapPin, Pencil, Stethoscope, X, type LucideIcon } from 'lucide-react-native';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 
 import { BotaoGrande } from '@/components/BotaoGrande';
@@ -63,8 +63,8 @@ export function ModalConsulta({ consulta, hoje, aoAlterar, aoFechar }: Props) {
             <Texto variante="pequeno" suave>
               Leve seus documentos, a carteirinha do convênio e a lista dos remédios que você toma.
             </Texto>
-            <BotaoGrande label="Alterar esta consulta" variante="secundario" onPress={() => aoAlterar(consulta)} />
-            <BotaoGrande label="Fechar" onPress={aoFechar} />
+            <BotaoGrande Icone={Pencil} label="Alterar esta consulta" variante="secundario" onPress={() => aoAlterar(consulta)} />
+            <BotaoGrande Icone={X} label="Fechar" onPress={aoFechar} />
           </View>
         </ScrollView>
       </View>

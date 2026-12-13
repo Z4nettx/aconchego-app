@@ -7,6 +7,7 @@ import {
   eventosDoDia,
   marcasDeSaude,
   textoDosDias,
+  separarRemedios,
   type Consulta,
   type Medicamento,
 } from '@/features/remedios/agenda';
@@ -109,5 +110,22 @@ describe('agenda de saúde', () => {
     expect(resumo.remedios).toBe(2);
     expect(textoResumo(resumo)).toBe('2 consultas e 2 remédios');
     expect(textoResumo(resumoDoDia([], [], '2026-12-10'))).toBe('Nenhuma consulta e nenhum remédio');
+  });
+});
+
+describe('separarRemedios', () => {
+  it('põe cada remédio no grupo certo', () => {
+    const lista = [
+      remedio({ id: 'uso' }),
+      remedio({ id: 'futuro', inicio: '2026-12-20' }),
+      remedio({ id: 'fim', fim: '2026-12-05' }),
+      remedio({ id: 'ultimo-dia', fim: '2026-12-10' }),
+      remedio({ id: 'parado', ativo: false, inicio: '2026-12-20' }),
+    ];
+    const g = separarRemedios(lista, '2026-12-10');
+    expect(g.emUso.map((m) => m.id)).toEqual(['uso', 'ultimo-dia']);
+    expect(g.vaoComecar.map((m) => m.id)).toEqual(['futuro']);
+    expect(g.terminaram.map((m) => m.id)).toEqual(['fim']);
+    expect(g.parados.map((m) => m.id)).toEqual(['parado']);
   });
 });
