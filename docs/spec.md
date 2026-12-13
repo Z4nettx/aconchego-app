@@ -198,7 +198,7 @@ registra.
 - **RNF-05** Todo ícone tem rótulo de texto visível e `accessibilityLabel`. Botão diz a ação com verbo e objeto ("Adicionar um remédio", "Salvar esta conta"), com ícone ao lado; os de adicionar juntam o ícone do item a um sinal de mais. Todo campo tem nome escrito acima e um texto de exemplo que começa com verbo ("Escreva o nome do remédio aqui").
 - **RNF-06** Ação destrutiva (excluir remédio, encerrar vínculo) pede confirmação com as palavras da ação ("Sim, excluir"), nunca "OK".
 - **RNF-07** Linguagem simples, sem jargão: "Conta" em vez de "Fatura" na interface do idoso, "Responsável" em vez de "Supervisor".
-- **RNF-08** Navegação no idoso com no máximo 2 níveis abaixo do Início: o módulo e as suas partes. Detalhes e formulários (adicionar ou alterar remédio, consulta e conta) abrem como janela por cima da tela atual e, ao fechar, voltam para ela.
+- **RNF-08** Navegação no idoso com no máximo 3 níveis abaixo do Início: o módulo, as suas partes e o detalhe ou formulário (adicionar ou alterar remédio, consulta e conta). Toda tela abaixo do Início tem o botão "Voltar" escrito.
 
 ### Confiabilidade
 
