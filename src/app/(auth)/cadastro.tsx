@@ -61,6 +61,7 @@ export default function Cadastro() {
       <Tela titulo="Cadastro">
         <Campo
           rotulo="Qual é o seu nome?"
+          placeholder="Escreva o seu nome aqui"
           value={dados.nome}
           onChangeText={(nome) => mudar({ nome })}
           autoCapitalize="words"
@@ -81,6 +82,7 @@ export default function Cadastro() {
       <Tela titulo="Cadastro">
         <Campo
           rotulo="Qual é o seu e-mail?"
+          placeholder="Escreva o seu e-mail aqui"
           value={dados.email}
           onChangeText={(email) => mudar({ email })}
           keyboardType="email-address"
@@ -121,6 +123,7 @@ export default function Cadastro() {
         <Texto>Crie uma senha com pelo menos 8 letras ou números.</Texto>
         <Campo
           rotulo="Senha"
+          placeholder="Crie uma senha aqui"
           value={dados.senha}
           onChangeText={(senha) => mudar({ senha })}
           secureTextEntry={!mostrarSenha}

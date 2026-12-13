@@ -1,3 +1,4 @@
+import { Check, X } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { StyleSheet, View, type TextInputInstance } from 'react-native';
 
@@ -51,6 +52,7 @@ export function FormFatura({ hoje, inicial, enviando, erro, aoSalvar, aoCancelar
     <View style={styles.form}>
       <Campo
         rotulo="Que conta é essa?"
+        placeholder="Escreva o nome da conta aqui"
         ajuda="Por exemplo: Conta de luz, ou Compras do mês."
         value={descricao}
         onChangeText={setDescricao}
@@ -64,6 +66,7 @@ export function FormFatura({ hoje, inicial, enviando, erro, aoSalvar, aoCancelar
         <Campo
           ref={refValor}
           rotulo="Qual o valor, em reais?"
+          placeholder="Digite o valor aqui, como 150,75"
           ajuda="Por exemplo: 150,75."
           value={valor}
           onChangeText={setValor}
@@ -114,8 +117,8 @@ export function FormFatura({ hoje, inicial, enviando, erro, aoSalvar, aoCancelar
         <Texto style={{ color: COR }}>Vence {porExtenso(vencimento)}</Texto>
       </View>
       <Aviso texto={erro} />
-      <BotaoGrande label={enviando ? 'Salvando...' : 'Salvar conta'} desabilitado={enviando} onPress={salvar} />
-      <BotaoGrande label="Cancelar" variante="secundario" onPress={aoCancelar} />
+      <BotaoGrande label={enviando ? 'Salvando...' : 'Salvar esta conta'} Icone={Check} desabilitado={enviando} onPress={salvar} />
+      <BotaoGrande label="Cancelar e voltar" Icone={X} variante="secundario" onPress={aoCancelar} />
     </View>
   );
 }

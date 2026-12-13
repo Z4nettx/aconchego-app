@@ -1,3 +1,4 @@
+import { Check, X } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { StyleSheet, View, type TextInputInstance } from 'react-native';
 
@@ -47,6 +48,7 @@ export function FormConsulta({ hoje, dataInicial, inicial, enviando, erro, aoSal
     <View style={styles.form}>
       <Campo
         rotulo="Com quem é a consulta?"
+        placeholder="Escreva o nome do médico aqui"
         ajuda="O nome do médico ou a especialidade. Por exemplo: Dr. Paulo, cardiologista."
         value={comQuem}
         onChangeText={setComQuem}
@@ -59,6 +61,7 @@ export function FormConsulta({ hoje, dataInicial, inicial, enviando, erro, aoSal
       <Campo
         ref={refLocal}
         rotulo="Onde? (opcional)"
+        placeholder="Escreva o nome da clínica aqui"
         ajuda="O nome da clínica ou o endereço."
         value={local}
         onChangeText={setLocal}
@@ -77,8 +80,8 @@ export function FormConsulta({ hoje, dataInicial, inicial, enviando, erro, aoSal
         <Texto style={{ color: COR }}>Dia escolhido: {porExtenso(data)}</Texto>
       </View>
       <Aviso texto={erro} />
-      <BotaoGrande label={enviando ? 'Salvando...' : 'Salvar consulta'} desabilitado={enviando} onPress={salvar} />
-      <BotaoGrande label="Cancelar" variante="secundario" onPress={aoCancelar} />
+      <BotaoGrande label={enviando ? 'Salvando...' : 'Salvar esta consulta'} Icone={Check} desabilitado={enviando} onPress={salvar} />
+      <BotaoGrande label="Cancelar e voltar" Icone={X} variante="secundario" onPress={aoCancelar} />
     </View>
   );
 }

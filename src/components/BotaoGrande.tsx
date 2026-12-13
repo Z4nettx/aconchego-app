@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -14,6 +15,8 @@ type Props = {
   variante?: VarianteBotao;
   /** Ícone opcional, mostrado ao lado do texto. Nunca substitui o rótulo. */
   icone?: ReactNode;
+  /** Atalho para `icone`: o ícone já sai na cor do texto do botão. */
+  Icone?: LucideIcon;
   desabilitado?: boolean;
   /** Outra cor no lugar da cor do módulo (primário e secundário). */
   cor?: string;
@@ -37,6 +40,7 @@ export function BotaoGrande({
   onPress,
   variante = 'primario',
   icone,
+  Icone,
   desabilitado = false,
   cor,
   testID,
@@ -64,7 +68,7 @@ export function BotaoGrande({
       ]}
     >
       <View style={styles.conteudo}>
-        {icone}
+        {icone ?? (Icone ? <Icone size={24} color={corTexto} strokeWidth={2.4} /> : null)}
         <Texto variante="destaque" style={[styles.texto, { color: corTexto }]}>
           {label}
         </Texto>

@@ -135,6 +135,7 @@ export function TelaBloqueio({ usuarioId, email, nome, aoLiberar, aoTrocarDeCont
         <>
           <Campo
             rotulo="Senha"
+            placeholder="Digite a sua senha aqui"
             value={senha}
             onChangeText={setSenha}
             secureTextEntry

@@ -57,6 +57,7 @@ export default function VerificarEmail() {
       <Texto>Enviamos um código de 6 números para {email}. Olhe também na caixa de spam.</Texto>
       <Campo
         rotulo="Código"
+        placeholder="Digite o código que chegou no e-mail"
         value={codigo}
         // Aceita colar com espaços ou traços.
         onChangeText={(texto) => setCodigo(texto.replace(/\D/g, '').slice(0, 6))}

@@ -1,3 +1,4 @@
+import { CirclePause, CirclePlay } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
@@ -58,9 +59,9 @@ export default function AlterarRemedio() {
         }}
       />
       {remedio.ativo ? (
-        <BotaoGrande label="Parar este remédio" variante="perigo" onPress={() => setParando(true)} />
+        <BotaoGrande Icone={CirclePause} label="Parar este remédio" variante="perigo" onPress={() => setParando(true)} />
       ) : (
-        <BotaoGrande label="Voltar a tomar este remédio" onPress={() => void trocarAtivo()} />
+        <BotaoGrande Icone={CirclePlay} label="Voltar a tomar este remédio" onPress={() => void trocarAtivo()} />
       )}
       <ConfirmarAcao
         visivel={parando}

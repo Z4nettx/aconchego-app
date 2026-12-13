@@ -1,3 +1,4 @@
+import { Trash2 } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
@@ -51,7 +52,7 @@ export default function AlterarConsulta() {
           router.back();
         }}
       />
-      <BotaoGrande label="Excluir esta consulta" variante="perigo" onPress={() => setExcluindo(true)} />
+      <BotaoGrande Icone={Trash2} label="Excluir esta consulta" variante="perigo" onPress={() => setExcluindo(true)} />
       <ConfirmarAcao
         visivel={excluindo}
         titulo="Excluir esta consulta?"

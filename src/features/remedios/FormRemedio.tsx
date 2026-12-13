@@ -1,4 +1,4 @@
-import { Droplets, Package, Pill, Plus } from 'lucide-react-native';
+import { Check, Clock, Droplets, Package, Pill, X } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { StyleSheet, View, type TextInputInstance } from 'react-native';
 
@@ -7,10 +7,11 @@ import { BotaoGrande } from '@/components/BotaoGrande';
 import { Campo } from '@/components/Campo';
 import { CampoHorario } from '@/components/CampoHorario';
 import { Cartao } from '@/components/Cartao';
+import { IconeAdicionar } from '@/components/IconeAdicionar';
 import { Opcoes } from '@/components/Opcoes';
 import { Texto } from '@/components/Texto';
 import { completa, DIAS_CURTOS, diasEntre, horaCurta, somarDias } from '@/lib/datas';
-import { espaco, modulos } from '@/theme/tokens';
+import { cores, espaco, modulos } from '@/theme/tokens';
 
 import {
   formatarMassa,
@@ -104,6 +105,7 @@ export function FormRemedio({ inicio, inicial, enviando, erro, aoSalvar, aoCance
     <View style={styles.form}>
       <Campo
         rotulo="Nome do remédio"
+        placeholder="Escreva o nome do remédio aqui"
         value={nome}
         onChangeText={setNome}
         maxLength={80}
@@ -131,6 +133,7 @@ export function FormRemedio({ inicio, inicial, enviando, erro, aoSalvar, aoCance
       <Campo
         ref={refQuantidade}
         rotulo={PERGUNTA_QUANTIDADE[tipo]}
+        placeholder="Digite a quantidade aqui"
         value={quantidade}
         onChangeText={setQuantidade}
         keyboardType="decimal-pad"
@@ -146,6 +149,7 @@ export function FormRemedio({ inicio, inicial, enviando, erro, aoSalvar, aoCance
           <Campo
             ref={refMassa}
             rotulo="Quantos mg tem cada comprimido?"
+            placeholder="Digite os mg aqui, como 500"
             ajuda="Está escrito na caixa, como 500 mg. Se não souber, deixe em branco."
             value={massa}
             onChangeText={setMassa}
@@ -163,6 +167,7 @@ export function FormRemedio({ inicio, inicial, enviando, erro, aoSalvar, aoCance
       <Campo
         ref={refInstrucoes}
         rotulo="Algum cuidado? (opcional)"
+        placeholder="Escreva o cuidado aqui, se tiver"
         ajuda="Por exemplo: em jejum, ou depois do almoço."
         value={instrucoes}
         onChangeText={setInstrucoes}
@@ -187,9 +192,9 @@ export function FormRemedio({ inicio, inicial, enviando, erro, aoSalvar, aoCance
         </View>
         {horarios.length < 8 ? (
           <BotaoGrande
-            label="Outro horário"
+            label="Adicionar outro horário"
             variante="secundario"
-            icone={<Plus size={22} color={COR} />}
+            icone={<IconeAdicionar Icone={Clock} cor={COR} fundo={cores.superficie} />}
             onPress={() => setHorarios([...horarios, '12:00'])}
           />
         ) : null}
@@ -233,6 +238,7 @@ export function FormRemedio({ inicio, inicial, enviando, erro, aoSalvar, aoCance
         {continuo ? null : (
           <Campo
             rotulo="Por quantos dias?"
+            placeholder="Digite o número de dias aqui"
             value={quantosDias}
             onChangeText={setQuantosDias}
             keyboardType="number-pad"
@@ -253,8 +259,8 @@ export function FormRemedio({ inicio, inicial, enviando, erro, aoSalvar, aoCance
       ) : null}
 
       <Aviso texto={erro} />
-      <BotaoGrande label={enviando ? 'Salvando...' : 'Salvar remédio'} desabilitado={enviando} onPress={salvar} />
-      <BotaoGrande label="Cancelar" variante="secundario" onPress={aoCancelar} />
+      <BotaoGrande label={enviando ? 'Salvando...' : 'Salvar este remédio'} Icone={Check} desabilitado={enviando} onPress={salvar} />
+      <BotaoGrande label="Cancelar e voltar" Icone={X} variante="secundario" onPress={aoCancelar} />
     </View>
   );
 }

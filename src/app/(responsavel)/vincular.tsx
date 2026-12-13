@@ -61,6 +61,7 @@ export default function Vincular() {
     >
       <Campo
         rotulo="Número de 6 dígitos"
+        placeholder="Digite o número do idoso aqui"
         value={pin}
         onChangeText={(texto) => setPin(normalizarPin(texto))}
         keyboardType="number-pad"
