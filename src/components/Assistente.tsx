@@ -25,12 +25,15 @@ export type Passo = {
   /** A resposta dada, em poucas palavras, para a lista do resumo. */
   resposta: string;
   /**
-   * Entende a resposta falada e preenche a tela. Devolve null se entendeu, ou a frase
-   * de "não entendi". Sem ele, a pergunta não tem botão de falar.
+   * Entende a resposta falada e preenche a tela. Devolve null se entendeu, a frase de
+   * "não entendi", ou `{ perguntar }`: as únicas perguntas que ainda faltam (vazio vai
+   * direto ao resumo). Sem ele, a pergunta não tem botão de falar.
    */
-  aoOuvir?: (texto: string) => string | null;
+  aoOuvir?: (texto: string) => string | null | { perguntar: string[] };
   /** Texto do botão de falar (padrão: "Falar a resposta"). */
   rotuloFalar?: string;
+  /** Botão de falar cheio, no topo: a voz é o jeito principal de responder. */
+  falarEmDestaque?: boolean;
 };
 
 type Props = {
@@ -65,19 +68,23 @@ export function Assistente({
   alternativa,
 }: Props) {
   const { cor } = useCorDoModulo();
-  const [indice, setIndice] = useState(0);
+  // Perguntas a fazer, em ordem. Depois de uma frase falada, fica só o que faltou.
+  const [fila, setFila] = useState<string[] | null>(null);
+  const [atual, setAtual] = useState<string>(passos[0]?.chave ?? 'resumo');
   // Veio do resumo para mudar uma resposta: o "Próximo" volta direto para o resumo.
   const [revisando, setRevisando] = useState(false);
   const [tentou, setTentou] = useState(false);
   const [ouvido, setOuvido] = useState<string | null>(null);
   const [naoEntendi, setNaoEntendi] = useState<string | null>(null);
 
-  const noResumo = indice >= passos.length;
-  const passo = noResumo ? null : passos[indice];
+  const ordem = (fila ?? passos.map((p) => p.chave)).filter((c) => passos.some((p) => p.chave === c));
+  const passo = passos.find((p) => p.chave === atual) ?? null;
+  const noResumo = !passo;
+  const indice = Math.max(0, ordem.indexOf(atual));
 
-  const ir = (novo: number) => {
+  const ir = (chave: string) => {
     pararDeFalar();
-    setIndice(novo);
+    setAtual(chave);
     setTentou(false);
     setOuvido(null);
     setNaoEntendi(null);
@@ -98,8 +105,8 @@ export function Assistente({
     }
     if (revisando) {
       setRevisando(false);
-      ir(passos.length);
-    } else ir(indice + 1);
+      ir('resumo');
+    } else ir(ordem[indice + 1] ?? 'resumo');
   };
 
   if (!passo) {
@@ -136,13 +143,13 @@ export function Assistente({
         <Texto variante="destaque" accessibilityRole="header" style={styles.mudar}>
           Algo errado? Toque para mudar:
         </Texto>
-        {passos.map((p, i) => (
+        {passos.map((p) => (
           <CartaoToque
             key={p.chave}
             rotulo={`${p.pergunta} Resposta: ${p.resposta}. Toque para mudar.`}
             onPress={() => {
               setRevisando(true);
-              ir(i);
+              ir(p.chave);
             }}
           >
             <View style={styles.linha}>
@@ -160,11 +167,12 @@ export function Assistente({
     );
   }
 
-  const total = passos.length;
+  const total = ordem.length;
   const ultimo = indice === total - 1;
 
   return (
     <Tela titulo={titulo} aoVoltar={aoSair} chaveRolagem={passo.chave}>
+      {revisando || !ordem.includes(atual) ? null : (
       <View style={styles.progresso} accessible accessibilityLabel={`Pergunta ${indice + 1} de ${total}`}>
         <Texto variante="pequeno" style={{ color: cor, fontWeight: '700' }}>
           Pergunta {indice + 1} de {total}
@@ -173,6 +181,7 @@ export function Assistente({
           <View style={[styles.barra, { backgroundColor: cor, width: `${((indice + 1) / total) * 100}%` }]} />
         </View>
       </View>
+      )}
 
       <Texto variante="titulo" accessibilityRole="header">
         {passo.pergunta}
@@ -193,11 +202,16 @@ export function Assistente({
       {passo.aoOuvir ? (
         <BotaoFalar
           rotulo={passo.rotuloFalar}
+          destaque={passo.falarEmDestaque}
           ouvido={ouvido}
           naoEntendi={naoEntendi}
           aoOuvir={(texto) => {
             setOuvido(texto);
-            setNaoEntendi(passo.aoOuvir?.(texto) ?? null);
+            const r = passo.aoOuvir?.(texto) ?? null;
+            if (r && typeof r === 'object') {
+              setFila(r.perguntar);
+              ir(r.perguntar[0] ?? 'resumo');
+            } else setNaoEntendi(r);
           }}
         />
       ) : null}
@@ -211,7 +225,7 @@ export function Assistente({
         onPress={avancar}
       />
       {indice > 0 && !revisando ? (
-        <BotaoGrande Icone={ArrowLeft} variante="secundario" label="Pergunta anterior" onPress={() => ir(indice - 1)} />
+        <BotaoGrande Icone={ArrowLeft} variante="secundario" label="Pergunta anterior" onPress={() => ir(ordem[indice - 1])} />
       ) : null}
       {alternativa && !revisando ? (
         <Pressable

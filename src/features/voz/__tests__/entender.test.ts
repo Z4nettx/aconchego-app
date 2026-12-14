@@ -115,6 +115,34 @@ describe('entenderFraseRemedio', () => {
     expect(entenderFraseRemedio('Omeprazol')).toEqual({ nome: 'Omeprazol' });
   });
 
+  it('remédio inteiro: dias, duração e cuidado', () => {
+    expect(
+      entenderFraseRemedio('Amoxicilina, um comprimido às 8 e às 20, todos os dias, por 7 dias, depois de comer'),
+    ).toEqual({
+      nome: 'Amoxicilina',
+      tipo: 'comprimido',
+      quantidade: 1,
+      horarios: ['08:00', '20:00'],
+      dias: [1, 2, 3, 4, 5, 6, 7],
+      duracao: { dias: 7 },
+      cuidado: 'Depois de comer',
+    });
+  });
+
+  it('jejum, dias da semana e para sempre', () => {
+    expect(entenderFraseRemedio('Omeprazol em jejum às 7, segunda, quarta e sexta, para sempre')).toEqual({
+      nome: 'Omeprazol',
+      horarios: ['07:00'],
+      dias: [2, 4, 6],
+      duracao: { continuo: true },
+      cuidado: 'Em jejum',
+    });
+  });
+
+  it('duração não vira quantidade', () => {
+    expect(entenderFraseRemedio('Dipirona por 3 dias às 8').quantidade).toBeUndefined();
+  });
+
   it('nome com mais de uma palavra', () => {
     expect(entenderFraseRemedio('Ácido acetilsalicílico, meio comprimido no almoço')).toEqual({
       nome: 'Ácido acetilsalicílico',

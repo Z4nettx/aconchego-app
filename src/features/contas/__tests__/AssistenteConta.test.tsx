@@ -42,14 +42,13 @@ describe('AssistenteConta', () => {
   it('falando a frase inteira, só falta conferir', async () => {
     const aoSalvar = await renderizar();
     await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Falar a conta' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Falar a conta inteira' }));
     });
     await act(async () => {
       mockOuvintes.result?.forEach((f) =>
         f({ isFinal: true, results: [{ transcript: 'Conta de luz, 150 reais e 75 centavos, vence dia 20' }] }),
       );
     });
-    for (let i = 0; i < 5; i++) await proximo();
     expect(screen.getByText('Confira antes de salvar')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Está certo, salvar a conta' }));
     expect(aoSalvar).toHaveBeenCalledWith({

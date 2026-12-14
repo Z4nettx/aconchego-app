@@ -78,22 +78,49 @@ describe('AssistenteRemedio', () => {
     });
   });
 
-  it('falando: a frase inteira preenche as próximas perguntas', async () => {
+  it('falando o remédio inteiro: vai direto ao resumo', async () => {
     const aoSalvar = await renderizar();
     await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Falar o remédio' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Falar o remédio inteiro' }));
     });
     await act(async () => {
       mockOuvintes.result?.forEach((f) =>
         f({ isFinal: true, results: [{ transcript: 'Dipirona 20 gotas às 8 e às 20 horas' }] }),
       );
     });
-    expect(screen.getByDisplayValue('Dipirona')).toBeOnTheScreen();
-    for (let i = 0; i < 7; i++) await proximo();
     expect(screen.getByText('Confira antes de salvar')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Está certo, salvar o remédio' }));
     expect(aoSalvar).toHaveBeenCalledWith(
       expect.objectContaining({ nome: 'Dipirona', tipo: 'gotas', quantidade: 20, horarios: ['08:00', '20:00'] }),
     );
+  });
+
+  it('falando: pergunta só o que faltou', async () => {
+    const aoSalvar = await renderizar();
+    await act(async () => {
+      await fireEvent.press(screen.getByRole('button', { name: 'Falar o remédio inteiro' }));
+    });
+    await act(async () => {
+      mockOuvintes.result?.forEach((f) =>
+        f({ isFinal: true, results: [{ transcript: 'Omeprazol em jejum às 7, por 10 dias' }] }),
+      );
+    });
+    expect(screen.getByText('Pergunta 1 de 2')).toBeOnTheScreen();
+    expect(screen.getByText('Como é o remédio?')).toBeOnTheScreen();
+    await proximo();
+    expect(screen.getByText('Quantos comprimidos de cada vez?')).toBeOnTheScreen();
+    await proximo();
+    expect(screen.getByText('Confira antes de salvar')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Está certo, salvar o remédio' }));
+    expect(aoSalvar).toHaveBeenCalledWith({
+      nome: 'Omeprazol',
+      tipo: 'comprimido',
+      quantidade: 1,
+      massa_mg: null,
+      instrucoes: 'Em jejum',
+      horarios: ['07:00'],
+      dias_semana: [1, 2, 3, 4, 5, 6, 7],
+      fim: '2026-12-22',
+    });
   });
 });

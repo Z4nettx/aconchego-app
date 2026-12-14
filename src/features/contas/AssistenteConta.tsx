@@ -66,18 +66,29 @@ export function AssistenteConta({ hoje, enviando, erro, aoSalvar, aoSair, aoPref
     {
       chave: 'nome',
       pergunta: 'Que conta é essa?',
-      ajuda: 'Por exemplo: Conta de luz. Se preferir, fale tudo de uma vez: "Conta de luz, 150 reais, vence dia 10".',
-      rotuloFalar: 'Falar a conta',
+      ajuda:
+        'Toque em "Falar a conta inteira" e diga tudo de uma vez, como: "Conta de luz, 150 reais, vence dia 10, todo mês". Ou escreva só o nome abaixo.',
+      rotuloFalar: 'Falar a conta inteira',
+      falarEmDestaque: true,
       problema: descricao.trim() ? null : 'Escreva ou fale o nome da conta para continuar.',
       resposta: descricao.trim() || 'Sem nome',
       aoOuvir: (texto) => {
         const r = entenderFraseConta(texto, hoje);
-        if (r.descricao) setDescricao(r.descricao.slice(0, 80));
+        if (!r.descricao) return 'Não entendi o nome. Fale de novo ou escreva abaixo.';
+        setDescricao(r.descricao.slice(0, 80));
         if (r.categoria) setCategoria(r.categoria);
         if (r.centavos) setValor(paraCampo(r.centavos));
         if (r.vencimento) escolherData(r.vencimento);
         if (r.recorrente !== undefined) setRecorrente(r.recorrente);
-        return r.descricao ? null : 'Não entendi o nome. Fale de novo ou escreva abaixo.';
+        // Só o nome: segue pergunta por pergunta. Com mais, pergunta só o que faltou.
+        if (!r.centavos && !r.vencimento) return null;
+        return {
+          perguntar: [
+            ...(r.categoria ? [] : ['tipo']),
+            ...(r.centavos ? [] : ['valor']),
+            ...(r.vencimento ? [] : ['vencimento']),
+          ],
+        };
       },
       conteudo: (
         <Campo

@@ -232,9 +232,20 @@ export type RemedioFalado = {
   quantidade?: number;
   massa_mg?: number;
   horarios?: string[];
+  /** De 1 (domingo) a 7; os 7 quando diz "todo dia". */
+  dias?: number[];
+  duracao?: { continuo: true } | { dias: number };
+  cuidado?: string;
 };
 
-const PALAVRA_DE_PARADA = /^(comprimid|pilula|capsula|gota|po$|sache|medida|colher|de$|as$|manha|tarde|noite|almoco|dormir|todo|toda|por$|mg$|miligrama)/;
+const CUIDADOS_FALADOS: [RegExp, string][] = [
+  [/\bem jejum\b|\bjejum\b/, 'Em jejum'],
+  [/\bantes de comer\b|\bantes da(s)? refeic/, 'Antes de comer'],
+  [/\bdepois de comer\b|\bapos (as )?refeic|\bdepois da(s)? refeic/, 'Depois de comer'],
+  [/\bcom (bastante )?agua\b/, 'Com bastante água'],
+];
+
+const PALAVRA_DE_PARADA = /^(comprimid|pilula|capsula|gota|po$|sache|medida|colher|de$|as$|manha|tarde|noite|almoco|dormir|todo|toda|por$|mg$|miligrama|em$|antes$|depois$|com$|durante$|ao$|diariamente)/;
 
 /**
  * Uma frase inteira sobre o remédio: "Losartana de 50, um comprimido de manhã e um de noite".
@@ -244,11 +255,13 @@ export function entenderFraseRemedio(texto: string): RemedioFalado {
   const { originais, normalizadas } = alinhar(texto);
   const resultado: RemedioFalado = {};
 
+  // O nome começa na primeira palavra que não é enchimento ("eu tomo o...").
+  const inicio = Math.max(0, normalizadas.findIndex((t) => !ENCHIMENTO.has(t)));
   let corte = normalizadas.length;
-  for (let i = 0; i < normalizadas.length; i++) {
+  for (let i = inicio + 1; i < normalizadas.length; i++) {
     const t = normalizadas[i];
-    const ehNumero = numeroEm(normalizadas, i) !== null && !ENCHIMENTO.has(t);
-    if (i > 0 && (ehNumero || PALAVRA_DE_PARADA.test(t))) {
+    const ehNumero = numeroEm(normalizadas, i) !== null;
+    if (ehNumero || PALAVRA_DE_PARADA.test(t)) {
       // "de" só corta quando vem antes de número ou de parte do dia: "Ácido de...", não.
       if (t === 'de') {
         const prox = normalizadas[i + 1] ?? '';
@@ -283,14 +296,27 @@ export function entenderFraseRemedio(texto: string): RemedioFalado {
     if (!n) continue;
     const depois = resto[n.fim] ?? '';
     const anterior = resto[i - 1];
-    if (tipoFalado(depois) || (anterior !== 'as' && anterior !== 'a' && !depois.startsWith('hora'))) {
+    const ehDuracao = /^(dia|semana|mes)/.test(depois);
+    const ehHora = anterior === 'as' || anterior === 'a' || depois.startsWith('hora') || /^\d{1,2}(h|:)/.test(resto[i]);
+    if (tipoFalado(depois) || (!ehDuracao && !ehHora && anterior !== 'por')) {
       resultado.quantidade = n.valor;
       break;
     }
   }
 
-  const horarios = horariosFalados(resto.join(' '));
+  const frase = resto.join(' ');
+  const horarios = horariosFalados(frase);
   if (horarios.length) resultado.horarios = horarios;
+
+  const diasDitos = diasDaSemanaFalados(frase);
+  if (diasDitos.length) resultado.dias = diasDitos;
+  else if (/\btodo(s)? (o )?(os )?dias?\b|\bdiariamente\b/.test(frase)) resultado.dias = [1, 2, 3, 4, 5, 6, 7];
+
+  const duracao = duracaoFalada(frase);
+  if (duracao) resultado.duracao = duracao;
+
+  const cuidado = CUIDADOS_FALADOS.find(([re]) => re.test(frase));
+  if (cuidado) resultado.cuidado = cuidado[1];
   return resultado;
 }
 

@@ -95,19 +95,39 @@ export function AssistenteRemedio({ hoje, enviando, erro, aoSalvar, aoSair, aoPr
 
   const passoNome: Passo = {
     chave: 'nome',
-    pergunta: 'Qual é o nome do remédio?',
-    ajuda: 'Está escrito na caixa. Se preferir, fale tudo de uma vez, como: "Losartana, um comprimido de manhã e à noite".',
-    rotuloFalar: 'Falar o remédio',
+    pergunta: 'Qual é o remédio?',
+    ajuda:
+      'Toque em "Falar o remédio inteiro" e diga tudo de uma vez, como: "Losartana, um comprimido às 8 e às 20, todos os dias". Ou escreva só o nome abaixo.',
+    rotuloFalar: 'Falar o remédio inteiro',
+    falarEmDestaque: true,
     problema: nome.trim() ? null : 'Escreva ou fale o nome do remédio para continuar.',
     resposta: nome.trim() || 'Sem nome',
     aoOuvir: (texto) => {
       const r = entenderFraseRemedio(texto);
-      if (r.nome) setNome(r.nome.slice(0, 80));
+      if (!r.nome) return 'Não entendi o nome. Fale de novo ou escreva abaixo.';
+      setNome(r.nome.slice(0, 80));
       if (r.tipo) mudarTipo(r.tipo);
-      if (r.quantidade) setQuantidade(r.tipo === 'gotas' ? Math.round(r.quantidade) : r.quantidade);
+      if (r.quantidade) setQuantidade(r.tipo === 'gotas' ? Math.max(1, Math.round(r.quantidade)) : r.quantidade);
       if (r.massa_mg) setMassa(String(Math.round(r.massa_mg)));
       if (r.horarios) setHorarios(r.horarios);
-      return r.nome ? null : 'Não entendi o nome. Fale de novo ou escreva abaixo.';
+      if (r.dias) {
+        setTodosOsDias(r.dias.length === 7);
+        setDias(r.dias);
+      }
+      if (r.duracao && 'continuo' in r.duracao) setContinuo(true);
+      else if (r.duracao && r.duracao.dias >= 1 && r.duracao.dias <= 365) {
+        setContinuo(false);
+        setQuantosDias(r.duracao.dias);
+      }
+      if (r.cuidado) setCuidado(r.cuidado);
+      // Só o nome: segue pergunta por pergunta. Com mais, pergunta só o que faltou.
+      if (!r.quantidade && !r.horarios) return null;
+      const faltam = [
+        ...(r.tipo ? [] : ['tipo']),
+        ...(r.quantidade ? [] : ['quantidade']),
+        ...(r.horarios ? [] : ['horarios']),
+      ];
+      return { perguntar: faltam };
     },
     conteudo: (
       <Campo

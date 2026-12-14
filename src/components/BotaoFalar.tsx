@@ -16,10 +16,12 @@ type Props = {
   ouvido?: string | null;
   /** Aviso quando o app ouviu mas não entendeu. */
   naoEntendi?: string | null;
+  /** Botão cheio, para quando falar é o jeito principal de responder. */
+  destaque?: boolean;
 };
 
 /** Microfone grande: toque, fale, e a resposta aparece preenchida na tela. */
-export function BotaoFalar({ rotulo = 'Falar a resposta', aoOuvir, ouvido, naoEntendi }: Props) {
+export function BotaoFalar({ rotulo = 'Falar a resposta', aoOuvir, ouvido, naoEntendi, destaque }: Props) {
   const { cor, fundo } = useCorDoModulo();
   const { estado, erro, ouvir, parar } = useOuvir(aoOuvir);
   const ouvindo = estado === 'ouvindo';
@@ -27,7 +29,7 @@ export function BotaoFalar({ rotulo = 'Falar a resposta', aoOuvir, ouvido, naoEn
   return (
     <View style={styles.grupo}>
       <BotaoGrande
-        variante={ouvindo ? 'primario' : 'secundario'}
+        variante={ouvindo || destaque ? 'primario' : 'secundario'}
         Icone={ouvindo ? Square : Mic}
         label={ouvindo ? 'Estou ouvindo. Fale agora' : rotulo}
         onPress={ouvindo ? parar : () => void ouvir()}
