@@ -187,3 +187,17 @@ export function separarRemedios(medicamentos: Medicamento[], hoje: string): Reme
   }
   return grupos;
 }
+
+/** "a", "a e b", "a, b e c". */
+export function juntar(itens: string[]): string {
+  if (itens.length <= 1) return itens[0] ?? '';
+  return `${itens.slice(0, -1).join(', ')} e ${itens[itens.length - 1]}`;
+}
+
+/** "08:00" vira "8 horas"; "08:30", "8 e meia"; "14:15", "14 horas e 15". Para ler em voz alta. */
+export function horaFalada(hhmm: string): string {
+  const [h, m] = hhmm.split(':').map(Number);
+  if (m === 0) return `${h} ${h === 1 ? 'hora' : 'horas'}`;
+  if (m === 30) return `${h} e meia`;
+  return `${h} horas e ${m}`;
+}

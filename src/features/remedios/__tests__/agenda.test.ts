@@ -8,6 +8,8 @@ import {
   marcasDeSaude,
   textoDosDias,
   separarRemedios,
+  juntar,
+  horaFalada,
   type Consulta,
   type Medicamento,
 } from '@/features/remedios/agenda';
@@ -127,5 +129,19 @@ describe('separarRemedios', () => {
     expect(g.vaoComecar.map((m) => m.id)).toEqual(['futuro']);
     expect(g.terminaram.map((m) => m.id)).toEqual(['fim']);
     expect(g.parados.map((m) => m.id)).toEqual(['parado']);
+  });
+});
+
+describe('juntar e horaFalada', () => {
+  it('junta com vírgula e "e"', () => {
+    expect(juntar([])).toBe('');
+    expect(juntar(['8h'])).toBe('8h');
+    expect(juntar(['8h', '12h', '20h'])).toBe('8h, 12h e 20h');
+  });
+  it('lê a hora', () => {
+    expect(horaFalada('08:00')).toBe('8 horas');
+    expect(horaFalada('01:00')).toBe('1 hora');
+    expect(horaFalada('08:30')).toBe('8 e meia');
+    expect(horaFalada('14:15')).toBe('14 horas e 15');
   });
 });
