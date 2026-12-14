@@ -73,6 +73,16 @@
             ]
           }
         }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "O Aconchego usa o microfone para você falar os seus remédios e contas, em vez de digitar.",
+          "speechRecognitionPermission": "O Aconchego transforma a sua fala em texto para preencher os seus remédios e contas.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
       ]
     ],
     "experiments": {

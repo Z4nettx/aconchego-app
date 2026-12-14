@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BotaoVoltar } from '@/components/BotaoVoltar';
@@ -15,6 +15,8 @@ type Props = {
   /** Ação no canto superior direito (ex.: a engrenagem de Configurações, RN-67). */
   direita?: ReactNode;
   children: ReactNode;
+  /** Quando muda (ex.: a pergunta do passo a passo), a tela volta ao topo. */
+  chaveRolagem?: string | number;
 };
 
 /**
@@ -22,11 +24,17 @@ type Props = {
  * campo em uso ficar visível (RN-76); com o Android de ponta a ponta, `padding` é o que
  * funciona nos dois sistemas.
  */
-export function Tela({ titulo, subtitulo, aoVoltar, direita, children }: Props) {
+export function Tela({ titulo, subtitulo, aoVoltar, direita, children, chaveRolagem }: Props) {
+  const rolagem = useRef<ScrollViewInstance>(null);
+  useEffect(() => {
+    rolagem.current?.scrollTo({ y: 0, animated: false });
+  }, [chaveRolagem]);
+
   return (
     <SafeAreaView style={styles.area}>
       <KeyboardAvoidingView behavior="padding" style={styles.area}>
         <ScrollView
+          ref={rolagem}
           contentContainerStyle={styles.conteudo}
           keyboardShouldPersistTaps="handled"
         >
